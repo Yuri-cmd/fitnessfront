@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:get/get.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
-import 'package:fit_tracker_app/core/theme/app_radii.dart';
 import 'package:fit_tracker_app/core/widgets/app_card.dart';
 import 'package:fit_tracker_app/features/metrics/presentation/controllers/fitness_controller.dart';
+import 'package:intl/intl.dart';
 import 'package:fit_tracker_app/features/metrics/presentation/widgets/bmi_summary_card.dart';
+import 'package:fit_tracker_app/features/metrics/presentation/widgets/weight_trend_card.dart';
 
 class WeightMetricsScreen extends StatelessWidget {
   /// Sin barra superior cuando se muestra como pestaña de Progreso.
@@ -28,13 +28,9 @@ class WeightMetricsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: const [
-            BmiSummaryCard(),
-            SizedBox(height: 32),
-            Text('Progreso histórico',
-                style:
-                    TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            WeightTrendCard(),
             SizedBox(height: 16),
-            _WeightGraph(),
+            BmiSummaryCard(),
             SizedBox(height: 32),
             Text('Todos los registros',
                 style:
@@ -72,61 +68,6 @@ class WeightMetricsScreen extends StatelessWidget {
   }
 }
 
-class _WeightGraph extends StatelessWidget {
-  const _WeightGraph();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Get.find<FitnessController>();
-    return Obx(() {
-      if (c.weightLogs.isEmpty) {
-        return const Center(child: Text('No hay datos suficientes'));
-      }
-      return AppCard(
-        radius: AppRadii.lg,
-        padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-        child: SizedBox(
-          height: 250 - 48,
-          child: LineChart(LineChartData(
-          gridData: const FlGridData(
-              show: true, drawVerticalLine: false),
-          titlesData: FlTitlesData(
-            leftTitles: AxisTitles(
-                sideTitles:
-                    SideTitles(showTitles: true, reservedSize: 40)),
-            bottomTitles: AxisTitles(
-                sideTitles: SideTitles(showTitles: false)),
-            rightTitles: AxisTitles(
-                sideTitles: SideTitles(showTitles: false)),
-            topTitles: AxisTitles(
-                sideTitles: SideTitles(showTitles: false)),
-          ),
-          borderData: FlBorderData(show: false),
-          lineBarsData: [
-            LineChartBarData(
-              // weightLogs viene del más reciente al más antiguo.
-              spots: [
-                for (final (i, log) in c.weightLogs.reversed.indexed)
-                  FlSpot(i.toDouble(), log.weight),
-              ],
-              isCurved: true,
-              color: AppColors.primary,
-              barWidth: 4,
-              isStrokeCapRound: true,
-              dotData: const FlDotData(show: true),
-              belowBarData: BarAreaData(
-                  show: true,
-                  color: AppColors.primary.withValues(alpha: 0.2)),
-            ),
-          ],
-        )),
-        ),
-      );
-    });
-  }
-}
-
 class _WeightHistoryList extends StatelessWidget {
   const _WeightHistoryList();
 
@@ -139,15 +80,24 @@ class _WeightHistoryList extends StatelessWidget {
           itemCount: c.weightLogs.length,
           itemBuilder: (_, i) {
             final log = c.weightLogs[i];
-            return Card(
-              child: ListTile(
-                leading: const Icon(Icons.scale_outlined,
-                    color: AppColors.primary),
-                title: Text('${log.weight} kg',
-                    style:
-                        const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text(
-                    log.createdAt.toIso8601String().split('T')[0]),
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: AppCard(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: [
+                    const Icon(Icons.scale_outlined, color: AppColors.primaryStrong, size: 20),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        DateFormat("EEEE d 'de' MMMM", 'es_ES').format(log.createdAt.toLocal()),
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
+                    Text('${log.weight.toStringAsFixed(1).replaceAll('.', ',')} kg',
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                  ],
+                ),
               ),
             );
           },

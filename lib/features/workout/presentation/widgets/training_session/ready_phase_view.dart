@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:get/get.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:fit_tracker_app/core/theme/app_radii.dart';
 import 'package:fit_tracker_app/core/theme/app_shadows.dart';
 import 'package:fit_tracker_app/core/widgets/app_card.dart';
 import 'package:fit_tracker_app/core/widgets/app_pill.dart';
+import 'package:fit_tracker_app/features/workout/domain/load_suggestion.dart';
 import 'package:fit_tracker_app/features/workout/presentation/controllers/training_session_controller.dart';
 
 class ReadyPhaseView extends GetView<TrainingSessionController> {
@@ -52,17 +55,17 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            'EJERCICIO ${currentExIdx + 1} DE ${controller.exercises.length}',
-                            style: const TextStyle(
+                            'Ejercicio ${currentExIdx + 1} de ${controller.exercises.length}',
+                            style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primary),
+                                color: AppColors.brandText(context)),
                           ),
                           if (numWarmup > 0)
                             AppPill(
                               label: isWarmup
-                                  ? 'APROX. $warmupNum/$numWarmup'
-                                  : 'EFECTIVA $workingNum/$numWorking',
+                                  ? 'Aprox. $warmupNum/$numWarmup'
+                                  : 'Efectiva $workingNum/$numWorking',
                               color: isWarmup
                                   ? AppColors.warning
                                   : AppColors.primary,
@@ -145,10 +148,10 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                       const SizedBox(height: 12),
                       Text(
                         isWarmup
-                            ? 'APROX. $warmupNum DE $numWarmup'
+                            ? 'Aproximación $warmupNum de $numWarmup'
                             : isLastWorkingSet
                                 ? '¡Última serie!'
-                                : 'SERIE $workingNum DE $numWorking',
+                                : 'Serie $workingNum de $numWorking',
                         style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -182,7 +185,7 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                            'PESO LIVIANO – SIN LLEGAR AL FALLO',
+                            'Peso liviano, sin llegar al fallo',
                             style: const TextStyle(
                                 fontSize: 10,
                                 color: AppColors.warning,
@@ -247,43 +250,23 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Builder(builder: (ctx) {
-                        final lastW = controller.lastWeightFor(ex.id);
-                        if (lastW != null) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: AppColors.secondary.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(10),
+                      if (!isWarmup) ...[
+                        const SizedBox(height: 12),
+                        _RepsStepper(
+                          reps: controller.currentReps,
+                          target: pivot.repsDisplay,
+                          onChanged: controller.changeReps,
+                        ),
+                        if (controller.suggestionFor(currentExIdx)
+                            case final suggestion?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: _SuggestionTile(
+                              suggestion: suggestion,
+                              date: controller.lastSessionFor(ex.id)?.date,
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.history_rounded,
-                                    size: 12,
-                                    color: AppColors.secondary
-                                        .withValues(alpha: 0.7)),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'última sesión: ${lastW.toStringAsFixed(1)} kg',
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.secondary
-                                          .withValues(alpha: 0.8)),
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-                        return Text(
-                          'peso utilizado (opcional)',
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey.withValues(alpha: 0.6)),
-                        );
-                      }),
+                          ),
+                      ],
                       const SizedBox(height: 20),
                       SizedBox(
                         width: double.infinity,
@@ -316,7 +299,7 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                                 isWarmup
                                     ? 'Completar aproximación'
                                     : controller.isNextStepSupersetTransition
-                                        ? 'COMPLETAR → SUPERSERIE'
+                                        ? 'Completar → superserie'
                                         : isLastWorkingSet
                                             ? 'Completar última serie'
                                             : 'Completar serie',
@@ -424,6 +407,129 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
               ),
             );
           }),
+        ],
+      ),
+    );
+  }
+}
+
+/// Reps hechas en la serie: se guardan para sugerir la carga de la próxima vez.
+class _RepsStepper extends StatelessWidget {
+  final int reps;
+  final String target;
+  final ValueChanged<int> onChanged;
+
+  const _RepsStepper({
+    required this.reps,
+    required this.target,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.surfaceContainerHighest, width: 2),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Reps hechas',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                Text('Objetivo: $target',
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onSurface.withValues(alpha: 0.55))),
+              ],
+            ),
+          ),
+          _StepButton(icon: Icons.remove_rounded, onTap: () => onChanged(-1)),
+          SizedBox(
+            width: 52,
+            child: Text('$reps',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+          ),
+          _StepButton(icon: Icons.add_rounded, onTap: () => onChanged(1)),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _StepButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      shape: const CircleBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 22)),
+      ),
+    );
+  }
+}
+
+class _SuggestionTile extends StatelessWidget {
+  final LoadSuggestion suggestion;
+  final DateTime? date;
+
+  const _SuggestionTile({required this.suggestion, this.date});
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) = switch (suggestion.action) {
+      LoadAction.increase => (Icons.trending_up_rounded, AppColors.brandText(context)),
+      LoadAction.repeat => (Icons.sync_rounded, AppColors.secondary),
+      LoadAction.decrease => (Icons.trending_down_rounded, AppColors.warning),
+    };
+    final when = date == null ? 'Última vez' : 'Última vez (${DateFormat('d MMM', 'es_ES').format(date!)})';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 22, color: color),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(suggestion.title,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 14, color: color)),
+                const SizedBox(height: 2),
+                Text('$when: ${suggestion.lastSummary}',
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.6))),
+              ],
+            ),
+          ),
         ],
       ),
     );

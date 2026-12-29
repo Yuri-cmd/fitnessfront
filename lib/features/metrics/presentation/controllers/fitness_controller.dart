@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:get/get.dart';
 import 'package:fit_tracker_app/features/metrics/data/models/user_profile_model.dart';
+import 'package:fit_tracker_app/features/metrics/domain/weight_trend.dart';
 import 'package:fit_tracker_app/features/metrics/data/models/weight_log_model.dart';
 import 'package:fit_tracker_app/features/metrics/data/services/metrics_service.dart';
 import 'package:fit_tracker_app/features/auth/data/services/auth_service.dart';
@@ -21,6 +22,10 @@ class FitnessController extends GetxController {
   final gender = Rx<String?>(null);
   final activityLevel = Rx<String?>(null);
   final weightLogs = <WeightLog>[].obs;
+
+  /// Tendencia (media de 7 días y ritmo semanal); null sin registros.
+  WeightTrend? get trend =>
+      computeWeightTrend(weightLogs, goal: goalWeight.value);
   final isLoading = false.obs;
 
   String get bmiCategory {

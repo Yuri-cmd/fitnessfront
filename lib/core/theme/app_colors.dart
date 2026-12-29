@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
+  /// Verde de marca legible como texto: oscuro en tema claro, lima en oscuro.
+  static Color brandText(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? primary : primaryStrong;
+
   // Paleta "Power Stack Light"
   static const Color primary        = Color(0xFFA1CD35); // Verde Lima Fit
   static const Color primaryStrong  = Color(0xFF4D6A12); // Verde de marca legible sobre claro

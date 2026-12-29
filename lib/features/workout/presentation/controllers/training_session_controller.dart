@@ -10,6 +10,7 @@ import 'package:fit_tracker_app/core/services/live_activity_service.dart';
 import 'package:fit_tracker_app/features/workout/data/models/exercise_model.dart';
 import 'package:fit_tracker_app/features/workout/data/models/routine_model.dart';
 import 'package:fit_tracker_app/features/workout/data/services/workout_service.dart';
+import 'package:fit_tracker_app/features/workout/domain/load_suggestion.dart';
 
 enum TrainingPhase { ready, resting, finished }
 
@@ -44,8 +45,8 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
   final isWarmupRest = false.obs;
   final isRestWarning = false.obs;     // true when ≤10s remain in rest
 
-  // Last weights per exercise from previous sessions  {exerciseId → kg}
-  final _lastWeights = <int, double>{}.obs;
+  // Última sesión de cada ejercicio  {exerciseId → series}
+  final _lastSessions = <int, LastSession>{}.obs;
 
   final currentExIdx = 0.obs;
   final currentSetIdx = 0.obs;
@@ -57,6 +58,9 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
   final sets = <List<Map<String, dynamic>>>[].obs;
 
   late List<List<TextEditingController>> controllers;
+
+  /// Reps hechas en cada serie efectiva: reps[exIdx][setIdx].
+  final reps = <List<int>>[].obs;
 
   DateTime? get sessionStart => _sessionStart;
 
@@ -82,7 +86,8 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
   }
 
   Future<void> _asyncInit() async {
-    await Future.wait([_restoreProgress(), _fetchLastWeights()]);
+    await _fetchLastSessions();
+    await _restoreProgress();
     if (isClosed) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       elapsed.value = DateTime.now().difference(_sessionStart!).inSeconds;
@@ -92,23 +97,67 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
     _startLiveActivity();
   }
 
-  Future<void> _fetchLastWeights() async {
+  Future<void> _fetchLastSessions() async {
+    final ids = exerciseOrder.map((e) => e.id).toList();
+    if (ids.isEmpty) return;
+    final service = Get.find<WorkoutService>();
     try {
-      final ids = exerciseOrder.map((e) => e.id).toList();
-      if (ids.isEmpty) return;
-      final response = await Get.find<WorkoutService>().getLastWeights(ids);
-      if (response.statusCode == 200) {
-        final data = response.data as Map<String, dynamic>;
-        _lastWeights.assignAll(
-          data.map((k, v) => MapEntry(int.parse(k), (v as num).toDouble())),
-        );
+      final response = await service.getLastSessions(ids);
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        _lastSessions.assignAll(data.map((k, v) =>
+            MapEntry(int.parse(k), LastSession.fromJson(v as Map<String, dynamic>))));
+      }
+      return;
+    } catch (e) {
+      debugPrint('last-sessions no disponible, uso last-weights: $e');
+    }
+    // Servidor sin el endpoint nuevo: solo el último peso, sin reps.
+    try {
+      final response = await service.getLastWeights(ids);
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        _lastSessions.assignAll(data.map((k, v) => MapEntry(
+            int.parse(k),
+            LastSession(sets: [
+              LoggedSet(
+                  setNumber: 1,
+                  reps: 0,
+                  weight: (v as num).toDouble(),
+                  repsTracked: false),
+            ]))));
       }
     } catch (e) {
       debugPrint('Error fetching last weights: $e');
     }
   }
 
-  double? lastWeightFor(int exerciseId) => _lastWeights[exerciseId];
+  LastSession? lastSessionFor(int exerciseId) => _lastSessions[exerciseId];
+
+  /// Sugerencia de carga para el ejercicio en la posición [exIdx].
+  LoadSuggestion? suggestionFor(int exIdx) {
+    if (exIdx >= exercises.length) return null;
+    final ex = exercises[exIdx];
+    return suggestLoad(
+      pivot: ex.pivot!,
+      last: _lastSessions[ex.id],
+      muscleGroup: ex.muscleGroup,
+    );
+  }
+
+  /// Número de serie efectiva (1 = primera) de la serie actual, o 0 si es aproximación.
+  int get currentWorkingSetNumber {
+    final warmups = currentEx?.pivot?.warmupSets ?? 0;
+    return currentSetIdx.value < warmups ? 0 : currentSetIdx.value - warmups + 1;
+  }
+
+  int get currentReps => reps[currentExIdx.value][currentSetIdx.value];
+
+  void changeReps(int delta) {
+    final row = reps[currentExIdx.value];
+    row[currentSetIdx.value] = (row[currentSetIdx.value] + delta).clamp(0, 99);
+    reps.refresh();
+  }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -150,6 +199,7 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
         List.generate(sets[i].length, (j) => {
           'done': sets[i][j]['done'],
           'weight': controllers[i][j].text,
+          'reps': reps[i][j],
           'type': sets[i][j]['type'],
         }),
       );
@@ -194,9 +244,11 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
           final s = row[j] as Map<String, dynamic>;
           sets[i][j]['done'] = s['done'] as bool;
           controllers[i][j].text = (s['weight'] as String?) ?? '';
+          if (s['reps'] is num) reps[i][j] = (s['reps'] as num).toInt();
         }
       }
       sets.refresh();
+      reps.refresh();
 
       if (_stepIdx < _steps.length) {
         currentExIdx.value = _steps[_stepIdx].exIdx;
@@ -265,6 +317,10 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
     controllers = exerciseOrder.map((ex) {
       return List.generate(ex.pivot!.totalSets, (_) => TextEditingController());
     }).toList();
+
+    reps.value = exerciseOrder
+        .map((ex) => List<int>.filled(ex.pivot!.totalSets, ex.pivot!.reps))
+        .toList();
 
     _steps = _buildSteps(exerciseOrder);
     _stepIdx = 0;
@@ -393,7 +449,7 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
         final w = double.tryParse(
                 controllers[i][j].text.replaceAll(',', '.')) ??
             0;
-        total += w * pivot.reps;
+        total += w * reps[i][j];
       }
     }
     return total;
@@ -401,7 +457,7 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
 
   String get nextActionLabel {
     if (isLastOfAll) return 'Terminar';
-    if (_steps[_stepIdx].skipRestAfter) return 'SUPERSERIE →';
+    if (_steps[_stepIdx].skipRestAfter) return 'Superserie →';
     if (isLastSet) return isLastEx ? 'Terminar' : 'Siguiente ejercicio';
     final nextIdx = currentSetIdx.value + 1;
     final isNextWarmup =
@@ -447,7 +503,8 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
         result.add({
           'exercise_id': ex.id,
           'set_number': workingSetNum++,
-          'reps_done': ex.pivot!.reps,
+          'reps_done': reps[i][j],
+          'reps_tracked': true,
           'weight_kg':
               double.tryParse(controllers[i][j].text.replaceAll(',', '.')) ??
                   0.0,
@@ -553,6 +610,9 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
     final ctrlItem = controllers.removeAt(from);
     controllers.insert(to, ctrlItem);
 
+    final repsItem = reps.removeAt(from);
+    reps.insert(to, repsItem);
+
     exerciseOrder.refresh();
     sets.refresh();
 
@@ -607,15 +667,23 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
     final ctrl = controllers[currentExIdx.value][currentSetIdx.value];
     if (ctrl.text.isNotEmpty) return;
 
-    if (currentSetIdx.value > 0) {
+    final warmups = currentEx?.pivot?.warmupSets ?? 0;
+    final isFirstWorking = currentSetIdx.value == warmups;
+    String? fill;
+    if (isFirstWorking) {
+      // Primera serie efectiva: el peso sugerido según la última sesión.
+      final s = suggestionFor(currentExIdx.value);
+      if (s != null) fill = formatKg(s.weight).replaceAll(',', '.');
+    } else if (currentSetIdx.value > warmups) {
       final prev = controllers[currentExIdx.value][currentSetIdx.value - 1];
-      if (prev.text.isNotEmpty) {
-        Future.delayed(const Duration(milliseconds: 50), () {
-          if (isClosed) return;
-          ctrl.text = prev.text;
-        });
-      }
+      if (prev.text.isNotEmpty) fill = prev.text;
     }
+    if (fill == null) return;
+    final value = fill;
+    Future.delayed(const Duration(milliseconds: 50), () {
+      if (isClosed || ctrl.text.isNotEmpty) return;
+      ctrl.text = value;
+    });
   }
 
   Future<void> _playRestDone() async {

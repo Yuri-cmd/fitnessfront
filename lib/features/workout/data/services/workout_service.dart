@@ -70,6 +70,13 @@ class WorkoutService {
     return await _dio.get('/workouts/history');
   }
 
+  Future<Response> getLastSessions(List<int> exerciseIds) async {
+    return await _dio.get(
+      '/exercises/last-sessions',
+      queryParameters: {'ids[]': exerciseIds},
+    );
+  }
+
   Future<Response> getLastWeights(List<int> exerciseIds) async {
     return await _dio.get(
       '/exercises/last-weights',

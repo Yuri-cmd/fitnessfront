@@ -307,6 +307,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Obx(() {
         final weight = fitness.weight.value;
         final bmi = fitness.bmi.value;
+        final rate = fitness.trend?.weeklyRate;
+        final rateText = rate == null
+            ? null
+            : '${rate < -0.05 ? '−' : rate > 0.05 ? '+' : ''}${rate.abs().toStringAsFixed(1).replaceAll('.', ',')} kg/semana';
         return Row(
           children: [
             const Icon(Icons.monitor_weight_outlined),
@@ -318,9 +322,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(weight != null ? '${weight.toStringAsFixed(1)} kg' : 'Sin registro',
                       style: theme.textTheme.titleMedium),
                   Text(
-                    bmi != null
-                        ? 'IMC ${bmi.toStringAsFixed(1)} · ${fitness.bmiCategory}'
-                        : 'Peso actual',
+                    rateText ??
+                        (bmi != null
+                            ? 'IMC ${bmi.toStringAsFixed(1)} · ${fitness.bmiCategory}'
+                            : 'Peso actual'),
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
