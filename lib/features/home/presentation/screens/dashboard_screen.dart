@@ -7,6 +7,8 @@ import 'package:fit_tracker_app/core/theme/app_radii.dart';
 import 'package:fit_tracker_app/core/widgets/app_card.dart';
 import 'package:fit_tracker_app/core/services/version_service.dart';
 import 'package:fit_tracker_app/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:fit_tracker_app/features/checkin/presentation/checkin_controller.dart';
+import 'package:fit_tracker_app/features/checkin/presentation/checkin_screen.dart';
 import 'package:fit_tracker_app/features/home/presentation/screens/main_screen.dart';
 import 'package:fit_tracker_app/features/home/presentation/widgets/active_session_banner.dart';
 import 'package:fit_tracker_app/features/home/presentation/widgets/profile_sheet.dart';
@@ -123,6 +125,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       Get.find<WaterController>().loadTodayWater(),
       Get.find<StreakController>().load(),
       Get.find<NutritionController>().load(),
+      Get.find<CheckinController>().load(),
     ]);
   }
 
@@ -156,6 +159,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const StreakPills(),
                     const SizedBox(height: 18),
                     _profileReminder(),
+                    const CheckinReminderCard(),
                     _trainingCard(theme),
                     const SizedBox(height: 12),
                     _nutritionCard(theme),

@@ -39,7 +39,7 @@ class PrivacyScreen extends StatelessWidget {
           ),
           _buildSection(
             'Nutrición con inteligencia artificial',
-            'Si aceptas usar el asistente, enviamos a Google (servicio Gemini) las fotos y textos de tus comidas, tus preguntas, tu objetivo, metas diarias, restricciones alimentarias y registros recientes, solo para generar la respuesta. No enviamos tu nombre ni tu correo. Las fotos se guardan en nuestro servidor hasta que borres la comida o elimines tu cuenta.',
+            'Si aceptas usar el asistente, enviamos a Google (servicio Gemini) las fotos y textos de tus comidas, tus preguntas, tu objetivo, metas diarias, restricciones alimentarias y registros recientes, solo para generar la respuesta. No enviamos tu nombre ni tu correo. Las fotos se guardan en nuestro servidor hasta que borres la comida o elimines tu cuenta.\n\nControl semanal con fotos (opcional, solo mayores de 18 años): si lo aceptas, enviamos a Google (servicio Gemini) tus fotos de frente, lado y espalda, las del control anterior, tu peso, tu objetivo y tu número de entrenamientos, solo para comparar tu progreso. No enviamos tu nombre ni tu correo. Solo tú puedes verlas en la app y se eliminan de nuestro servidor cuando borras el control o tu cuenta. La foto de la báscula no se guarda.',
           ),
           _buildSection(
             '3. Almacenamiento y seguridad',
@@ -73,7 +73,7 @@ class PrivacyScreen extends StatelessWidget {
               'Internet: para sincronizar tus datos con el servidor.',
               'Notificaciones: para recordatorios de entrenamiento e hidratación (opcional).',
             ],
-            footer: 'La cámara y la galería solo se usan cuando eliges una foto de comida. No accedemos a tu micrófono, contactos ni ubicación.',
+            footer: 'La cámara y la galería solo se usan cuando eliges una foto de comida o de tu control semanal. No accedemos a tu micrófono, contactos ni ubicación.',
           ),
           _buildSection(
             '7. Menores de edad',

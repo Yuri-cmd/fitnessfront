@@ -56,14 +56,12 @@ class ReorderSheet extends GetView<TrainingSessionController> {
                   height: 340,
                   child: ReorderableListView.builder(
                     itemCount: exercises.length,
-                    onReorder: (oldIdx, newIdx) {
+                    onReorderItem: (oldIdx, newIdx) {
                       if (oldIdx < lockedUntil ||
-                          newIdx <= lockedUntil - 1) {
+                          newIdx < lockedUntil) {
                         return;
                       }
-                      final adjustedNew =
-                          newIdx > oldIdx ? newIdx - 1 : newIdx;
-                      controller.reorderExercises(oldIdx, adjustedNew);
+                      controller.reorderExercises(oldIdx, newIdx);
                     },
                     itemBuilder: (ctx, i) {
                       final Exercise ex = exercises[i];

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fit_tracker_app/features/checkin/presentation/checkin_screen.dart';
 import 'package:fit_tracker_app/features/metrics/presentation/screens/body_measurements_screen.dart';
 import 'package:fit_tracker_app/features/metrics/presentation/screens/weight_metrics_screen.dart';
 import 'package:fit_tracker_app/features/stats/presentation/screens/stats_screen.dart';
@@ -10,15 +11,17 @@ class ProgressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Progreso'),
           bottom: const TabBar(
+            labelPadding: EdgeInsets.symmetric(horizontal: 4),
             tabs: [
               Tab(text: 'Actividad'),
               Tab(text: 'Peso'),
               Tab(text: 'Medidas'),
+              Tab(text: 'Fotos'),
             ],
           ),
         ),
@@ -27,6 +30,7 @@ class ProgressScreen extends StatelessWidget {
             StatsScreen(embedded: true),
             WeightMetricsScreen(embedded: true),
             BodyMeasurementsScreen(embedded: true),
+            CheckinScreen(),
           ],
         ),
       ),

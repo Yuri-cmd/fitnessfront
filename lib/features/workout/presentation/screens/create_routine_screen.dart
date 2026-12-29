@@ -247,9 +247,8 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
                   ? const _EmptyExercises()
                   : ReorderableListView.builder(
                       itemCount: _exercises.length,
-                      onReorder: (oldIdx, newIdx) {
+                      onReorderItem: (oldIdx, newIdx) {
                         setState(() {
-                          if (newIdx > oldIdx) newIdx--;
                           final item = _exercises.removeAt(oldIdx);
                           _exercises.insert(newIdx, item);
                         });
