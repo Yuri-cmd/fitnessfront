@@ -70,6 +70,16 @@ class WorkoutService {
     return await _dio.get('/workouts/history');
   }
 
+  Future<Response> getPrograms() => _dio.get('/training/programs');
+
+  Future<Response> addProgram(String key) => _dio.post('/training/programs/$key');
+
+  Future<Response> getTrainingStatus() => _dio.get('/training/status');
+
+  Future<Response> startDeload() => _dio.post('/training/deload');
+
+  Future<Response> endDeload() => _dio.delete('/training/deload');
+
   Future<Response> getLastSessions(List<int> exerciseIds) async {
     return await _dio.get(
       '/exercises/last-sessions',

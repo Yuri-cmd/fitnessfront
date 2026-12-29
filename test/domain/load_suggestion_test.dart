@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_tracker_app/features/workout/data/models/exercise_model.dart';
 import 'package:fit_tracker_app/features/workout/domain/load_suggestion.dart';
 
-LastSession session(double kg, List<int> reps, {bool tracked = true}) => LastSession(sets: [
+LastSession session(double kg, List<int> reps, {bool tracked = true, int? rir}) => LastSession(sets: [
       for (final (i, r) in reps.indexed)
-        LoggedSet(setNumber: i + 1, reps: r, weight: kg, repsTracked: tracked),
+        LoggedSet(setNumber: i + 1, reps: r, weight: kg, repsTracked: tracked, rir: rir),
     ]);
 
 void main() {
@@ -58,5 +58,23 @@ void main() {
   test('formatKg usa coma decimal', () {
     expect(formatKg(62.5), '62,5');
     expect(formatKg(60), '60');
+  });
+
+  test('en rango pero con 3 reps o más en reserva: sube', () {
+    final s = suggestLoad(pivot: range, last: session(60, [9, 9, 9], rir: 3))!;
+    expect(s.action, LoadAction.increase);
+    expect(s.weight, 62.5);
+  });
+
+  test('en rango y al límite: repite el peso', () {
+    final s = suggestLoad(pivot: range, last: session(60, [9, 8, 8], rir: 0))!;
+    expect(s.action, LoadAction.repeat);
+    expect(s.title, contains('fuiste al límite'));
+  });
+
+  test('semana de descarga: 15 % menos aunque tocara subir', () {
+    final s = suggestLoad(pivot: range, last: session(60, [12, 12, 12]), deload: true)!;
+    expect(s.action, LoadAction.deload);
+    expect(s.weight, 50);
   });
 }

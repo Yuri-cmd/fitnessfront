@@ -184,3 +184,33 @@ class CoachAnswer {
       : answer = json['answer']?.toString() ?? '',
         tips = _strings(json['tips']);
 }
+
+/// Comida favorita o frecuente que se registra con un toque.
+class QuickMeal {
+  final int id;
+  final bool isFavorite;
+  final String name;
+  final int calories;
+  final double protein;
+
+  /// Veces registrada en los últimos 60 días (solo frecuentes).
+  final int times;
+
+  const QuickMeal({
+    required this.id,
+    required this.isFavorite,
+    required this.name,
+    required this.calories,
+    required this.protein,
+    this.times = 0,
+  });
+
+  factory QuickMeal.fromJson(Map<String, dynamic> json, {required bool favorite}) => QuickMeal(
+        id: (json['id'] as num).toInt(),
+        isFavorite: favorite,
+        name: json['name'] as String,
+        calories: (json['calories'] as num).toInt(),
+        protein: (json['protein_g'] as num).toDouble(),
+        times: (json['times'] as num?)?.toInt() ?? 0,
+      );
+}

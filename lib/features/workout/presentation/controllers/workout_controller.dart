@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:fit_tracker_app/features/workout/data/models/exercise_model.dart';
 import 'package:fit_tracker_app/features/workout/data/models/routine_model.dart';
+import 'package:fit_tracker_app/features/workout/data/models/training_models.dart';
 import 'package:fit_tracker_app/features/workout/data/models/workout_log_model.dart';
 import 'package:fit_tracker_app/features/workout/data/services/workout_service.dart';
 import 'package:fit_tracker_app/features/workout/domain/streak_calculator.dart';
@@ -10,6 +11,7 @@ import 'package:fit_tracker_app/features/auth/presentation/controllers/auth_cont
 import 'package:fit_tracker_app/features/streak/presentation/controllers/streak_controller.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class WorkoutController extends GetxController {
   final WorkoutService _workoutService;
@@ -22,6 +24,9 @@ class WorkoutController extends GetxController {
   final availableExercises = <Exercise>[].obs;
   final workoutLogs = <WorkoutLog>[].obs;
   final weeklyProgress = <int, bool>{}.obs;
+  final programs = <TrainingProgram>[].obs;
+  final trainingStatus = const TrainingStatus().obs;
+  final deloadDismissed = false.obs;
   final isLoading = false.obs;
   final isLoadingExercises = false.obs;
   final isLoadingArchived = false.obs;
@@ -40,6 +45,8 @@ class WorkoutController extends GetxController {
         routines.clear();
         workoutLogs.clear();
         archivedRoutines.clear();
+        availableExercises.clear();
+        trainingStatus.value = const TrainingStatus();
       }
     });
     // Si ya hay sesión activa al arrancar (token restaurado antes del binding)
@@ -61,6 +68,72 @@ class WorkoutController extends GetxController {
       debugPrint(e.toString());
     }
   }
+
+  static const _deloadDismissKey = 'deload_dismissed';
+
+  Future<void> loadTrainingStatus() async {
+    try {
+      final response = await _workoutService.getTrainingStatus();
+      final status = TrainingStatus.fromJson(response.data as Map<String, dynamic>);
+      final prefs = await SharedPreferences.getInstance();
+      deloadDismissed.value = prefs.getString(_deloadDismissKey) == status.signature;
+      trainingStatus.value = status;
+    } catch (e) {
+      debugPrint('Training status unavailable: $e');
+    }
+  }
+
+  Future<void> dismissDeload() async {
+    deloadDismissed.value = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_deloadDismissKey, trainingStatus.value.signature);
+  }
+
+  /// Empieza o termina la semana de descarga. Devuelve false si falló.
+  Future<bool> setDeload(bool active) async {
+    try {
+      final response =
+          active ? await _workoutService.startDeload() : await _workoutService.endDeload();
+      trainingStatus.value = TrainingStatus.fromJson(response.data as Map<String, dynamic>);
+      return true;
+    } catch (e) {
+      debugPrint('Deload error: $e');
+      return false;
+    }
+  }
+
+  Future<bool> loadPrograms() async {
+    try {
+      final response = await _workoutService.getPrograms();
+      programs.value = (response.data as List<dynamic>)
+          .map((e) => TrainingProgram.fromJson(e as Map<String, dynamic>))
+          .toList();
+      return true;
+    } catch (e) {
+      debugPrint('Programs error: $e');
+      return false;
+    }
+  }
+
+  /// Agrega las rutinas del programa. Devuelve cuántas se crearon y los días
+  /// sugeridos, o null si falló.
+  Future<({int created, List<int> days})?> addProgram(String key) async {
+    try {
+      final data = (await _workoutService.addProgram(key)).data as Map<String, dynamic>;
+      await loadRoutines();
+      return (
+        created: (data['created'] as List<dynamic>).length,
+        days: (data['training_days'] as List<dynamic>).cast<int>(),
+      );
+    } catch (e) {
+      debugPrint('Add program error: $e');
+      return null;
+    }
+  }
+
+  /// Datos del catálogo (técnica y alternativas) de un ejercicio de rutina.
+  Exercise? catalogEntry(int id) =>
+      availableExercises.firstWhereOrNull((e) => e.id == id);
 
   Future<void> loadWorkoutHistory() async {
     try {
@@ -264,6 +337,7 @@ class WorkoutController extends GetxController {
       await loadRoutines();
       await loadWeeklyProgress();
       await loadWorkoutHistory();
+      await loadTrainingStatus();
       // Refresh server-side streak so StreakPills reflect the new value
       if (Get.isRegistered<StreakController>()) {
         Get.find<StreakController>().load();

@@ -6,7 +6,8 @@ import 'package:fit_tracker_app/core/widgets/app_card.dart';
 
 class OnboardingView extends StatefulWidget {
   final VoidCallback onCreate;
-  const OnboardingView({super.key, required this.onCreate});
+  final VoidCallback onPrograms;
+  const OnboardingView({super.key, required this.onCreate, required this.onPrograms});
 
   @override
   State<OnboardingView> createState() => _OnboardingViewState();
@@ -64,7 +65,7 @@ class _OnboardingViewState extends State<OnboardingView>
               ),
               const SizedBox(height: 10),
               Text(
-                'Tu centro de entrenamiento personal.\nCrea tu primera rutina para comenzar.',
+                'Tu centro de entrenamiento personal.\nElige un programa listo o arma tu propia rutina.',
                 style: TextStyle(
                   fontSize: 14,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -96,9 +97,9 @@ class _OnboardingViewState extends State<OnboardingView>
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: widget.onCreate,
-                  icon: const Icon(Icons.add_rounded, size: 20),
-                  label: const Text('Crear mi primera rutina'),
+                  onPressed: widget.onPrograms,
+                  icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                  label: const Text('Elegir un programa listo'),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(
@@ -106,6 +107,11 @@ class _OnboardingViewState extends State<OnboardingView>
                     ),
                   ),
                 ),
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: widget.onCreate,
+                child: const Text('Prefiero crear mi rutina'),
               ),
             ],
           ),

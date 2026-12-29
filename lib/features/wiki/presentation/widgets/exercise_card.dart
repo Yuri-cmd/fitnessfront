@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:fit_tracker_app/core/theme/app_radii.dart';
+import 'package:fit_tracker_app/features/wiki/presentation/screens/exercise_detail_screen.dart';
 import 'package:fit_tracker_app/features/workout/data/models/exercise_model.dart';
+import 'package:get/get.dart';
 
 class ExerciseCard extends StatelessWidget {
   final Exercise exercise;
@@ -16,7 +18,9 @@ class ExerciseCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.lg)),
       elevation: 0,
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
+        onTap: () => Get.to(() => ExerciseDetailScreen(exercise: exercise)),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: Container(
@@ -26,8 +30,8 @@ class ExerciseCard extends StatelessWidget {
             color: AppColors.primary.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.fitness_center,
-              color: AppColors.primary, size: 20),
+          child: Icon(Icons.fitness_center,
+              color: AppColors.brandText(context), size: 20),
         ),
         title: Text(
           exercise.name,
@@ -35,10 +39,10 @@ class ExerciseCard extends StatelessWidget {
         ),
         subtitle: muscle != null && muscle.isNotEmpty
             ? Text(
-                muscle,
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 11,
+                [muscle, exercise.equipmentLabel].whereType<String>().join(' · '),
+                style: TextStyle(
+                  color: AppColors.brandText(context),
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
               )

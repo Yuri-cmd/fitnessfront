@@ -4,26 +4,32 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
+import 'package:fit_tracker_app/core/widgets/app_card.dart';
+import 'package:fit_tracker_app/features/nutrition/data/models/nutrition_models.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/controllers/nutrition_controller.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/meal_card.dart';
 
 const _consentKey = 'ai_nutrition_consent';
+const _mealConsent =
+    'Para analizar tus comidas y crear tu dieta, enviamos a Google Gemini las fotos y '
+    'textos que escribas, junto con tu objetivo, metas y registros de comida. No '
+    'enviamos tu nombre ni tu correo. Las estimaciones son orientativas y no '
+    'reemplazan a un nutricionista.';
 
 /// Antes del primer uso se informa que los datos se envían a un tercero.
-Future<bool> ensureAiConsent(BuildContext context) async {
+Future<bool> ensureAiConsent(
+  BuildContext context, {
+  String key = _consentKey,
+  String message = _mealConsent,
+}) async {
   final prefs = await SharedPreferences.getInstance();
-  if (prefs.getBool(_consentKey) == true) return true;
+  if (prefs.getBool(key) == true) return true;
   if (!context.mounted) return false;
   final accepted = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
       title: const Text('Asistente con IA'),
-      content: const Text(
-        'Para analizar tus comidas y crear tu dieta, enviamos a Google Gemini las fotos y '
-        'textos que escribas, junto con tu objetivo, metas y registros de comida. No '
-        'enviamos tu nombre ni tu correo. Las estimaciones son orientativas y no '
-        'reemplazan a un nutricionista.',
-      ),
+      content: Text(message),
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(dialog, false), child: const Text('Cancelar')),
@@ -32,12 +38,11 @@ Future<bool> ensureAiConsent(BuildContext context) async {
       ],
     ),
   );
-  if (accepted == true) await prefs.setBool(_consentKey, true);
+  if (accepted == true) await prefs.setBool(key, true);
   return accepted == true;
 }
 
 Future<void> showAddMealSheet(BuildContext context) async {
-  if (!await ensureAiConsent(context) || !context.mounted) return;
   await showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -105,6 +110,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
       return;
     }
     FocusScope.of(context).unfocus();
+    if (!await ensureAiConsent(context) || !mounted) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -114,6 +120,25 @@ class _AddMealSheetState extends State<_AddMealSheet> {
     if (!mounted) return;
     if (error == null) {
       Navigator.pop(context);
+    } else {
+      setState(() {
+        _busy = false;
+        _error = error;
+      });
+    }
+  }
+
+  Future<void> _logQuick(QuickMeal meal) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final messenger = ScaffoldMessenger.of(context);
+    final error = await Get.find<NutritionController>().logQuickMeal(meal, _type);
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.pop(context);
+      messenger.showSnackBar(SnackBar(content: Text('${meal.name} registrada.')));
     } else {
       setState(() {
         _busy = false;
@@ -146,6 +171,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
             ],
           ),
           const SizedBox(height: 14),
+          _QuickMeals(onTap: _busy ? null : _logQuick),
           if (_preview != null) ...[
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
@@ -190,7 +216,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
           ],
           ElevatedButton(
             onPressed: _busy ? null : _submit,
-            child: _busy
+            child: _busy && (_photo != null || _description.text.trim().isNotEmpty)
                 ? const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -207,5 +233,79 @@ class _AddMealSheetState extends State<_AddMealSheet> {
         ],
       ),
     );
+  }
+}
+
+/// Favoritas y frecuentes: un toque las registra, sin foto ni IA.
+class _QuickMeals extends StatelessWidget {
+  final ValueChanged<QuickMeal>? onTap;
+  const _QuickMeals({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Obx(() {
+      final meals = Get.find<NutritionController>().quickMeals.toList();
+      if (meals.isEmpty) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Registra con un toque', style: theme.textTheme.titleSmall),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: meals.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, i) {
+                final m = meals[i];
+                return SizedBox(
+                  width: 156,
+                  child: AppCard(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+                    onTap: onTap == null ? null : () => onTap!(m),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(m.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(height: 1.2)),
+                        ),
+                        Row(
+                          children: [
+                            Icon(m.isFavorite ? Icons.star_rounded : Icons.history_rounded,
+                                size: 16,
+                                color: m.isFavorite
+                                    ? AppColors.gold
+                                    : theme.colorScheme.onSurfaceVariant),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                m.isFavorite
+                                    ? '${m.calories} kcal'
+                                    : '${m.calories} kcal · ${m.times} veces',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text('O registra una nueva', style: theme.textTheme.titleSmall),
+          const SizedBox(height: 8),
+        ],
+      );
+    });
   }
 }

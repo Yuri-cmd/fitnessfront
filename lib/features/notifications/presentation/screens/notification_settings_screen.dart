@@ -75,6 +75,12 @@ class NotificationSettingsScreen extends StatelessWidget {
         final eveningEnabled = c.eveningEnabled.value;
         final eveningTime = c.eveningTime.value;
         final birthdayEnabled = c.birthdayEnabled.value;
+        final trainingDays = c.trainingDays.toSet();
+        final weighInEnabled = c.weighInEnabled.value;
+        final weighInTime = c.weighInTime.value;
+        final mealEnabled = c.mealEnabled.value;
+        final mealTime = c.mealTime.value;
+        final weeklyReportEnabled = c.weeklyReportEnabled.value;
 
         return ListView(
           padding: const EdgeInsets.all(20),
@@ -84,6 +90,42 @@ class NotificationSettingsScreen extends StatelessWidget {
               time: workoutTime,
               onEnabledChanged: c.setWorkoutEnabled,
               onTimePicked: c.setWorkoutTime,
+              days: trainingDays,
+              onDayToggled: c.toggleTrainingDay,
+            ),
+            const SizedBox(height: 20),
+            _MotivationSection(
+              icon: Icons.monitor_weight_outlined,
+              color: AppColors.supersetAccent,
+              title: 'Pesarte en la mañana',
+              subtitle: 'Solo si llevas un par de días sin registrar tu peso',
+              switchLabel: 'Activar recordatorio',
+              enabled: weighInEnabled,
+              time: weighInTime,
+              onEnabledChanged: c.setWeighInEnabled,
+              onTimePicked: c.setWeighInTime,
+            ),
+            const SizedBox(height: 20),
+            _MotivationSection(
+              icon: Icons.restaurant_rounded,
+              color: AppColors.warning,
+              title: 'Registrar tus comidas',
+              subtitle: 'Solo si a esa hora aún no registraste ninguna',
+              switchLabel: 'Activar recordatorio',
+              enabled: mealEnabled,
+              time: mealTime,
+              onEnabledChanged: c.setMealEnabled,
+              onTimePicked: c.setMealTime,
+            ),
+            const SizedBox(height: 20),
+            _SwitchSection(
+              icon: Icons.insights_rounded,
+              color: AppColors.primary,
+              title: 'Resumen semanal',
+              subtitle: 'Los lunes a las 08:00, si registraste actividad',
+              switchLabel: 'Avisarme cuando esté listo',
+              enabled: weeklyReportEnabled,
+              onChanged: c.setWeeklyReportEnabled,
             ),
             const SizedBox(height: 20),
             _WaterSection(
@@ -121,13 +163,18 @@ class NotificationSettingsScreen extends StatelessWidget {
               onTimePicked: c.setEveningTime,
             ),
             const SizedBox(height: 20),
-            _BirthdaySection(
+            _SwitchSection(
+              icon: Icons.cake_rounded,
+              color: Colors.pink,
+              title: 'Felicitación de cumpleaños',
+              subtitle: 'Te mandamos un saludo especial en tu día',
+              switchLabel: 'Activar felicitación',
               enabled: birthdayEnabled,
               onChanged: c.setBirthdayEnabled,
             ),
             const SizedBox(height: 32),
             Text(
-              'Las horas se basan en la zona horaria del servidor.\nAsegúrate de que coincidan con tu hora local.',
+              'Las horas usan la zona horaria de tu teléfono.',
               style: TextStyle(
                   fontSize: 11,
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -147,12 +194,16 @@ class _WorkoutSection extends StatelessWidget {
   final TimeOfDay time;
   final void Function(bool) onEnabledChanged;
   final void Function(TimeOfDay) onTimePicked;
+  final Set<int> days;
+  final void Function(int) onDayToggled;
 
   const _WorkoutSection({
     required this.enabled,
     required this.time,
     required this.onEnabledChanged,
     required this.onTimePicked,
+    required this.days,
+    required this.onDayToggled,
   });
 
   @override
@@ -179,6 +230,27 @@ class _WorkoutSection extends StatelessWidget {
                 label: NotificationSettingsController.formatTime(time),
                 color: AppColors.primary),
             onTap: () => _pickTime(context, time, onTimePicked),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              days.isEmpty ? 'Días de entrenamiento: todos' : 'Días de entrenamiento',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (final (i, name) in const [
+                'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo',
+              ].indexed)
+                _DayButton(
+                  name: name,
+                  selected: days.contains(i + 1),
+                  onTap: () => onDayToggled(i + 1),
+                ),
+            ],
           ),
         ],
       ]),
@@ -370,25 +442,77 @@ class _MotivationSection extends StatelessWidget {
   }
 }
 
-class _BirthdaySection extends StatelessWidget {
+class _DayButton extends StatelessWidget {
+  final String name;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _DayButton({required this.name, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: name,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? AppColors.primary : scheme.onSurface.withValues(alpha: 0.06),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Center(
+              child: Text(
+                name[0],
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: selected ? AppColors.onPrimary : scheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwitchSection extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final String switchLabel;
   final bool enabled;
   final void Function(bool) onChanged;
 
-  const _BirthdaySection(
-      {required this.enabled, required this.onChanged});
+  const _SwitchSection({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.switchLabel,
+    required this.enabled,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
     return NotificationSectionCard(
-      icon: Icons.cake_rounded,
-      color: Colors.pink,
-      title: 'Felicitación de cumpleaños',
-      subtitle: 'Te mandamos un saludo especial en tu día',
+      icon: icon,
+      color: color,
+      title: title,
+      subtitle: subtitle,
       child: SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Activar felicitación'),
+        title: Text(switchLabel),
         value: enabled,
-        activeThumbColor: Colors.pink,
+        activeThumbColor: color,
         onChanged: onChanged,
       ),
     );

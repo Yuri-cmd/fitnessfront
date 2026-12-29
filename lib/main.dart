@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'core/bindings/core_binding.dart';
 import 'core/network/dio_client.dart';
 import 'core/theme/theme_controller.dart';
+import 'features/report/report_controller.dart';
 import 'features/auth/data/services/auth_service.dart';
 import 'features/auth/presentation/controllers/auth_controller.dart';
 import 'features/metrics/bindings/metrics_binding.dart';
@@ -66,6 +67,7 @@ void main() async {
   StreakBinding.init();
   NutritionBinding.init();
   CheckinBinding.init();
+  ReportController.init();
 
   runApp(const FitTrackerApp());
 }

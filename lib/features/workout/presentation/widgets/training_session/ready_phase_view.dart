@@ -8,6 +8,7 @@ import 'package:fit_tracker_app/core/theme/app_shadows.dart';
 import 'package:fit_tracker_app/core/widgets/app_card.dart';
 import 'package:fit_tracker_app/core/widgets/app_pill.dart';
 import 'package:fit_tracker_app/features/workout/domain/load_suggestion.dart';
+import 'package:fit_tracker_app/features/wiki/presentation/screens/exercise_detail_screen.dart';
 import 'package:fit_tracker_app/features/workout/presentation/controllers/training_session_controller.dart';
 
 class ReadyPhaseView extends GetView<TrainingSessionController> {
@@ -102,6 +103,24 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                               style: TextStyle(
                                   color: Colors.grey.shade500, fontSize: 12)),
                         ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          ActionChip(
+                            avatar: const Icon(Icons.menu_book_outlined, size: 18),
+                            label: const Text('Técnica'),
+                            onPressed: () => showExerciseTechnique(context, ex),
+                          ),
+                          if (controller.canSwapExercise)
+                            ActionChip(
+                              avatar: const Icon(Icons.swap_horiz_rounded, size: 18),
+                              label: const Text('Máquina ocupada'),
+                              onPressed: () => showExerciseAlternatives(
+                                  context, ex, controller.swapExercise),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -256,6 +275,11 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                           reps: controller.currentReps,
                           target: pivot.repsDisplay,
                           onChanged: controller.changeReps,
+                        ),
+                        const SizedBox(height: 14),
+                        _RirSelector(
+                          value: controller.currentRir,
+                          onChanged: controller.setRir,
                         ),
                         if (controller.suggestionFor(currentExIdx)
                             case final suggestion?)
@@ -464,6 +488,82 @@ class _RepsStepper extends StatelessWidget {
   }
 }
 
+/// Esfuerzo de la serie: cuántas reps más podías hacer (RIR). Es opcional.
+class _RirSelector extends StatelessWidget {
+  final int? value;
+  final ValueChanged<int> onChanged;
+
+  const _RirSelector({required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    const options = ['0\nal límite', '1', '2', '3+\nfácil'];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('¿Cuántas reps más podías hacer?',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (final (i, label) in options.indexed) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: value == i,
+                  child: Material(
+                    color: value == i ? AppColors.primary : scheme.surfaceContainerLowest,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(
+                        color: value == i ? AppColors.primary : scheme.surfaceContainerHighest,
+                        width: 2,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        onChanged(i);
+                      },
+                      child: SizedBox(
+                        height: 52,
+                        child: Center(
+                          child: Text.rich(
+                            TextSpan(children: [
+                              TextSpan(
+                                text: label.split('\n').first,
+                                style: const TextStyle(
+                                    fontSize: 18, fontWeight: FontWeight.w900),
+                              ),
+                              if (label.contains('\n'))
+                                TextSpan(
+                                  text: '\n${label.split('\n').last}',
+                                  style: const TextStyle(fontSize: 11),
+                                ),
+                            ]),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              height: 1.15,
+                              color: value == i ? AppColors.onPrimary : scheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _StepButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
@@ -499,6 +599,7 @@ class _SuggestionTile extends StatelessWidget {
       LoadAction.increase => (Icons.trending_up_rounded, AppColors.brandText(context)),
       LoadAction.repeat => (Icons.sync_rounded, AppColors.secondary),
       LoadAction.decrease => (Icons.trending_down_rounded, AppColors.warning),
+      LoadAction.deload => (Icons.spa_outlined, AppColors.secondary),
     };
     final when = date == null ? 'Última vez' : 'Última vez (${DateFormat('d MMM', 'es_ES').format(date!)})';
     return Container(

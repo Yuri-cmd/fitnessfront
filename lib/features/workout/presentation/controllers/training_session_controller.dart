@@ -11,6 +11,7 @@ import 'package:fit_tracker_app/features/workout/data/models/exercise_model.dart
 import 'package:fit_tracker_app/features/workout/data/models/routine_model.dart';
 import 'package:fit_tracker_app/features/workout/data/services/workout_service.dart';
 import 'package:fit_tracker_app/features/workout/domain/load_suggestion.dart';
+import 'package:fit_tracker_app/features/workout/presentation/controllers/workout_controller.dart';
 
 enum TrainingPhase { ready, resting, finished }
 
@@ -62,6 +63,9 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
   /// Reps hechas en cada serie efectiva: reps[exIdx][setIdx].
   final reps = <List<int>>[].obs;
 
+  /// Reps en reserva por serie efectiva (0 a 3); null si no se anotó.
+  final rir = <List<int?>>[].obs;
+
   DateTime? get sessionStart => _sessionStart;
 
   // ── Flat execution order ───────────────────────────────────────────────────
@@ -86,8 +90,10 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
   }
 
   Future<void> _asyncInit() async {
-    await _fetchLastSessions();
+    // Primero se restaura: la sesión guardada puede tener ejercicios cambiados.
     await _restoreProgress();
+    if (isClosed) return;
+    await _fetchLastSessions();
     if (isClosed) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       elapsed.value = DateTime.now().difference(_sessionStart!).inSeconds;
@@ -97,15 +103,15 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
     _startLiveActivity();
   }
 
-  Future<void> _fetchLastSessions() async {
-    final ids = exerciseOrder.map((e) => e.id).toList();
+  Future<void> _fetchLastSessions([int? onlyId]) async {
+    final ids = onlyId != null ? [onlyId] : exerciseOrder.map((e) => e.id).toList();
     if (ids.isEmpty) return;
     final service = Get.find<WorkoutService>();
     try {
       final response = await service.getLastSessions(ids);
       final data = response.data;
       if (data is Map<String, dynamic>) {
-        _lastSessions.assignAll(data.map((k, v) =>
+        _lastSessions.addAll(data.map((k, v) =>
             MapEntry(int.parse(k), LastSession.fromJson(v as Map<String, dynamic>))));
       }
       return;
@@ -117,7 +123,7 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
       final response = await service.getLastWeights(ids);
       final data = response.data;
       if (data is Map<String, dynamic>) {
-        _lastSessions.assignAll(data.map((k, v) => MapEntry(
+        _lastSessions.addAll(data.map((k, v) => MapEntry(
             int.parse(k),
             LastSession(sets: [
               LoggedSet(
@@ -142,7 +148,39 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
       pivot: ex.pivot!,
       last: _lastSessions[ex.id],
       muscleGroup: ex.muscleGroup,
+      deload: isDeloading,
     );
+  }
+
+  bool get isDeloading => Get.find<WorkoutController>().trainingStatus.value.isDeloading;
+
+  int? get currentRir => rir[currentExIdx.value][currentSetIdx.value];
+
+  /// Marca las reps en reserva de la serie actual; tocar la misma opción la quita.
+  void setRir(int value) {
+    final row = rir[currentExIdx.value];
+    row[currentSetIdx.value] = row[currentSetIdx.value] == value ? null : value;
+    rir.refresh();
+  }
+
+  /// Solo se puede cambiar un ejercicio que aún no empezaste: las series ya
+  /// hechas pertenecen al original.
+  bool get canSwapExercise =>
+      currentEx != null && sets[currentExIdx.value].every((s) => s['done'] != true);
+
+  /// Reemplaza el ejercicio actual por [alternative] solo en esta sesión.
+  Future<void> swapExercise(Exercise alternative) async {
+    if (!canSwapExercise) return;
+    final idx = currentExIdx.value;
+    exerciseOrder[idx] = alternative.withPivot(exerciseOrder[idx].pivot);
+    for (final c in controllers[idx]) {
+      c.clear();
+    }
+    _updateLiveActivity();
+    await _fetchLastSessions(alternative.id);
+    if (isClosed) return;
+    _autoFillCurrentWeight();
+    _saveProgress();
   }
 
   /// Número de serie efectiva (1 = primera) de la serie actual, o 0 si es aproximación.
@@ -200,6 +238,7 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
           'done': sets[i][j]['done'],
           'weight': controllers[i][j].text,
           'reps': reps[i][j],
+          'rir': rir[i][j],
           'type': sets[i][j]['type'],
         }),
       );
@@ -208,6 +247,7 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
         'sessionStart': _sessionStart!.toIso8601String(),
         'stepIdx': _stepIdx,
         'restTime': restTime.value,
+        'exercises': exerciseOrder.map((e) => e.toJson()).toList(),
         'sets': setsData,
       }));
     } catch (e) {
@@ -233,6 +273,22 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
         return;
       }
 
+      // Conserva el orden y los ejercicios cambiados durante la sesión.
+      final savedExercises = data['exercises'] as List<dynamic>?;
+      if (savedExercises != null) {
+        final old = controllers;
+        _buildSets(savedExercises
+            .map((e) => Exercise.fromJson(e as Map<String, dynamic>))
+            .toList());
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          for (final row in old) {
+            for (final c in row) {
+              c.dispose();
+            }
+          }
+        });
+      }
+
       _sessionStart = savedStart;
       _stepIdx = (data['stepIdx'] as num).toInt();
       restTime.value = (data['restTime'] as num).toInt();
@@ -245,10 +301,12 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
           sets[i][j]['done'] = s['done'] as bool;
           controllers[i][j].text = (s['weight'] as String?) ?? '';
           if (s['reps'] is num) reps[i][j] = (s['reps'] as num).toInt();
+          rir[i][j] = (s['rir'] as num?)?.toInt();
         }
       }
       sets.refresh();
       reps.refresh();
+      rir.refresh();
 
       if (_stepIdx < _steps.length) {
         currentExIdx.value = _steps[_stepIdx].exIdx;
@@ -298,9 +356,20 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
   }
 
   // ── Build sets (warmup first, then working) ────────────────────────────────
-  void _buildSets() {
-    exerciseOrder.value = List<Exercise>.from(routine.exercises);
+  void _buildSets([List<Exercise>? restored]) {
+    final list = List<Exercise>.from(restored ?? routine.exercises);
 
+    // Los campos por serie se crean antes de publicar el nuevo orden.
+    controllers = list.map((ex) {
+      return List.generate(ex.pivot!.totalSets, (_) => TextEditingController());
+    }).toList();
+    reps.value = list
+        .map((ex) => List<int>.filled(ex.pivot!.totalSets, ex.pivot!.reps))
+        .toList();
+    rir.value =
+        list.map((ex) => List<int?>.filled(ex.pivot!.totalSets, null)).toList();
+
+    exerciseOrder.value = list;
     sets.value = exerciseOrder.map((ex) {
       final pivot = ex.pivot!;
       final warmup = List.generate(
@@ -313,14 +382,6 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
       );
       return [...warmup, ...working];
     }).toList();
-
-    controllers = exerciseOrder.map((ex) {
-      return List.generate(ex.pivot!.totalSets, (_) => TextEditingController());
-    }).toList();
-
-    reps.value = exerciseOrder
-        .map((ex) => List<int>.filled(ex.pivot!.totalSets, ex.pivot!.reps))
-        .toList();
 
     _steps = _buildSteps(exerciseOrder);
     _stepIdx = 0;
@@ -446,6 +507,7 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
     for (int i = 0; i < exercises.length; i++) {
       final pivot = exercises[i].pivot!;
       for (int j = pivot.warmupSets; j < sets[i].length; j++) {
+        if (sets[i][j]['done'] != true) continue;
         final w = double.tryParse(
                 controllers[i][j].text.replaceAll(',', '.')) ??
             0;
@@ -492,7 +554,7 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
     return '$m:$sec';
   }
 
-  /// Only working sets are submitted; warmup sets are excluded from the log.
+  /// Solo se envían las series efectivas hechas: ni aproximaciones ni saltadas.
   List<Map<String, dynamic>> collectSetData() {
     final result = <Map<String, dynamic>>[];
     for (int i = 0; i < exercises.length; i++) {
@@ -500,11 +562,14 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
       final warmupCount = ex.pivot!.warmupSets;
       int workingSetNum = 1;
       for (int j = warmupCount; j < sets[i].length; j++) {
+        final setNumber = workingSetNum++;
+        if (sets[i][j]['done'] != true) continue;
         result.add({
           'exercise_id': ex.id,
-          'set_number': workingSetNum++,
+          'set_number': setNumber,
           'reps_done': reps[i][j],
           'reps_tracked': true,
+          'rir': rir[i][j],
           'weight_kg':
               double.tryParse(controllers[i][j].text.replaceAll(',', '.')) ??
                   0.0,
@@ -612,6 +677,9 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
 
     final repsItem = reps.removeAt(from);
     reps.insert(to, repsItem);
+
+    final rirItem = rir.removeAt(from);
+    rir.insert(to, rirItem);
 
     exerciseOrder.refresh();
     sets.refresh();

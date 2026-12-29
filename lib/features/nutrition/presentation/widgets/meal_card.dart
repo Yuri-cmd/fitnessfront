@@ -143,7 +143,12 @@ class _MealDetail extends StatelessWidget {
             Center(child: _MealImage(meal: meal, size: 220)),
             const SizedBox(height: 16),
           ],
-          Text(meal.name, style: theme.textTheme.headlineSmall),
+          Row(
+            children: [
+              Expanded(child: Text(meal.name, style: theme.textTheme.headlineSmall)),
+              _FavoriteButton(meal: meal),
+            ],
+          ),
           const SizedBox(height: 4),
           Text(
             '${m.calories} kcal · P ${m.protein.round()} g · C ${m.carbs.round()} g · G ${m.fat.round()} g',
@@ -162,8 +167,10 @@ class _MealDetail extends StatelessWidget {
               children: [
                 Text('${verdict.label} · ${meal.score}/10',
                     style: theme.textTheme.titleSmall?.copyWith(color: verdict.color)),
-                const SizedBox(height: 6),
-                Text(meal.feedback, style: theme.textTheme.bodyMedium),
+                if (meal.feedback.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(meal.feedback, style: theme.textTheme.bodyMedium),
+                ],
               ],
             ),
           ),
@@ -187,5 +194,54 @@ class _MealDetail extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _FavoriteButton extends StatefulWidget {
+  final Meal meal;
+  const _FavoriteButton({required this.meal});
+
+  @override
+  State<_FavoriteButton> createState() => _FavoriteButtonState();
+}
+
+class _FavoriteButtonState extends State<_FavoriteButton> {
+  final c = Get.find<NutritionController>();
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _toggle() async {
+    setState(() => _busy = true);
+    final error = await c.toggleFavorite(widget.meal);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = error;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final saved = c.favoriteNamed(widget.meal.name) != null;
+      return IconButton(
+        // La hoja tapa los avisos de la pantalla: el error se muestra en el botón.
+        tooltip: _error ?? (saved ? 'Quitar de favoritas' : 'Guardar en favoritas'),
+        onPressed: _busy ? null : _toggle,
+        icon: Icon(
+          _error != null
+              ? Icons.sync_problem_rounded
+              : saved
+                  ? Icons.star_rounded
+                  : Icons.star_outline_rounded,
+          color: _error != null
+              ? AppColors.error
+              : saved
+                  ? AppColors.gold
+                  : null,
+          size: 28,
+        ),
+      );
+    });
   }
 }

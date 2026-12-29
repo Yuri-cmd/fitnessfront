@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:fit_tracker_app/features/checkin/presentation/checkin_screen.dart';
 import 'package:fit_tracker_app/features/metrics/presentation/screens/body_measurements_screen.dart';
 import 'package:fit_tracker_app/features/metrics/presentation/screens/weight_metrics_screen.dart';
+import 'package:fit_tracker_app/features/report/report_screen.dart';
 import 'package:fit_tracker_app/features/stats/presentation/screens/stats_screen.dart';
 
 /// Reúne en un solo lugar todo lo que mide la evolución del usuario.
@@ -15,6 +17,13 @@ class ProgressScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Progreso'),
+          actions: [
+            IconButton(
+              tooltip: 'Resumen semanal',
+              icon: const Icon(Icons.insights_rounded),
+              onPressed: () => Get.to(() => const ReportScreen()),
+            ),
+          ],
           bottom: const TabBar(
             labelPadding: EdgeInsets.symmetric(horizontal: 4),
             tabs: [

@@ -46,6 +46,21 @@ class NutritionService {
     );
   }
 
+  Future<Response> getQuickMeals() => _dio.get('/diet/quick-meals');
+
+  Future<Response> logQuickMeal(
+          {required int id, required bool favorite, required String mealType, required String date}) =>
+      _dio.post('/diet/quick-meals', data: {
+        favorite ? 'favorite_id' : 'meal_id': id,
+        'meal_type': mealType,
+        'date': date,
+      });
+
+  Future<Response> addFavorite(int mealId) =>
+      _dio.post('/diet/favorites', data: {'meal_id': mealId});
+
+  Future<Response> removeFavorite(int id) => _dio.delete('/diet/favorites/$id');
+
   Future<Response> deleteMeal(int id) => _dio.delete('/diet/meals/$id');
 
   Future<Response> review(String date, String? question) => _dio.post(

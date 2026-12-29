@@ -21,6 +21,12 @@ class NotificationSettingsController extends GetxController {
   final eveningEnabled = true.obs;
   final eveningTime = const TimeOfDay(hour: 21, minute: 0).obs;
   final birthdayEnabled = true.obs;
+  final trainingDays = <int>{}.obs;
+  final weighInEnabled = true.obs;
+  final weighInTime = const TimeOfDay(hour: 7, minute: 30).obs;
+  final mealEnabled = true.obs;
+  final mealTime = const TimeOfDay(hour: 14, minute: 30).obs;
+  final weeklyReportEnabled = true.obs;
   final isLoading = false.obs;
   final isSaving = false.obs;
 
@@ -47,6 +53,12 @@ class NotificationSettingsController extends GetxController {
         eveningEnabled.value = s.eveningEnabled;
         eveningTime.value = _parseTime(s.eveningTime);
         birthdayEnabled.value = s.birthdayEnabled;
+        trainingDays.assignAll(s.trainingDays);
+        weighInEnabled.value = s.weighInEnabled;
+        weighInTime.value = _parseTime(s.weighInTime);
+        mealEnabled.value = s.mealEnabled;
+        mealTime.value = _parseTime(s.mealTime);
+        weeklyReportEnabled.value = s.weeklyReportEnabled;
       }
     } catch (e) {
       debugPrint('Error loading notification settings: $e');
@@ -68,6 +80,14 @@ class NotificationSettingsController extends GetxController {
         'evening_motivation_enabled': eveningEnabled.value,
         'evening_motivation_time': formatTime(eveningTime.value),
         'birthday_notification_enabled': birthdayEnabled.value,
+        'training_days':
+            trainingDays.isEmpty ? null : (trainingDays.toList()..sort()),
+        'weigh_in_reminder_enabled': weighInEnabled.value,
+        'weigh_in_reminder_time': formatTime(weighInTime.value),
+        'meal_reminder_enabled': mealEnabled.value,
+        'meal_reminder_time': formatTime(mealTime.value),
+        'weekly_report_enabled': weeklyReportEnabled.value,
+        'utc_offset': DateTime.now().timeZoneOffset.inMinutes,
       });
       isSaving.value = false;
       return response.statusCode == 200;
@@ -90,6 +110,13 @@ class NotificationSettingsController extends GetxController {
   void setEveningEnabled(bool v) => eveningEnabled.value = v;
   void setEveningTime(TimeOfDay t) => eveningTime.value = t;
   void setBirthdayEnabled(bool v) => birthdayEnabled.value = v;
+  void toggleTrainingDay(int day) =>
+      trainingDays.contains(day) ? trainingDays.remove(day) : trainingDays.add(day);
+  void setWeighInEnabled(bool v) => weighInEnabled.value = v;
+  void setWeighInTime(TimeOfDay t) => weighInTime.value = t;
+  void setMealEnabled(bool v) => mealEnabled.value = v;
+  void setMealTime(TimeOfDay t) => mealTime.value = t;
+  void setWeeklyReportEnabled(bool v) => weeklyReportEnabled.value = v;
 
   static TimeOfDay parseTime(String hhmm) {
     final parts = hhmm.split(':');

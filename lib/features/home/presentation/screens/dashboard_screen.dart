@@ -16,6 +16,8 @@ import 'package:fit_tracker_app/features/metrics/presentation/controllers/fitnes
 import 'package:fit_tracker_app/features/nutrition/presentation/controllers/nutrition_controller.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/add_meal_sheet.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/macro_summary.dart';
+import 'package:fit_tracker_app/features/report/report_controller.dart';
+import 'package:fit_tracker_app/features/report/report_screen.dart';
 import 'package:fit_tracker_app/features/streak/presentation/controllers/streak_controller.dart';
 import 'package:fit_tracker_app/features/streak/presentation/widgets/streak_pills.dart';
 import 'package:fit_tracker_app/features/water/presentation/controllers/water_controller.dart';
@@ -24,6 +26,7 @@ import 'package:fit_tracker_app/features/workout/presentation/controllers/traini
 import 'package:fit_tracker_app/features/workout/presentation/controllers/workout_controller.dart';
 import 'package:fit_tracker_app/features/workout/presentation/screens/streak_celebration_screen.dart';
 import 'package:fit_tracker_app/features/workout/presentation/screens/training_session_screen.dart';
+import 'package:fit_tracker_app/features/workout/presentation/widgets/common/deload_card.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -126,6 +129,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       Get.find<StreakController>().load(),
       Get.find<NutritionController>().load(),
       Get.find<CheckinController>().load(),
+      Get.find<ReportController>().load(),
+      Get.find<WorkoutController>().loadTrainingStatus(),
     ]);
   }
 
@@ -159,7 +164,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const StreakPills(),
                     const SizedBox(height: 18),
                     _profileReminder(),
+                    const ReportReadyCard(),
                     const CheckinReminderCard(),
+                    const DeloadCard(),
                     _trainingCard(theme),
                     const SizedBox(height: 12),
                     _nutritionCard(theme),

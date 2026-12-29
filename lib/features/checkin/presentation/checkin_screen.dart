@@ -310,7 +310,7 @@ class _Score extends StatelessWidget {
   }
 }
 
-/// Compara el control más reciente con otro, vista por vista.
+/// Compara dos controles de cualquier fecha, vista por vista.
 class _CompareCard extends StatefulWidget {
   final List<Checkin> checkins;
   const _CompareCard({super.key, required this.checkins});
@@ -324,11 +324,49 @@ class _CompareCardState extends State<_CompareCard> {
 
   /// Control con el que se compara; por defecto, el anterior.
   late Checkin? _before = widget.checkins.length > 1 ? widget.checkins[1] : null;
+  late Checkin _after = widget.checkins.first;
+
+  /// Elige la fecha de un lado; el más antiguo siempre queda como «antes».
+  Future<void> _pick({required bool before}) async {
+    final current = before ? _before : _after;
+    final other = before ? _after : _before;
+    final picked = await showModalBottomSheet<Checkin>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheet) => ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 24),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text('Elige una fecha', style: Theme.of(sheet).textTheme.titleLarge),
+          ),
+          for (final item in widget.checkins)
+            ListTile(
+              enabled: item.id != other?.id,
+              selected: item.id == current?.id,
+              title: Text(_date(item.createdAt)),
+              subtitle: Text(_kg(item.weight)),
+              trailing: item.id == current?.id ? const Icon(Icons.check_rounded) : null,
+              onTap: () => Navigator.pop(sheet, item),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || other == null || !mounted) return;
+    setState(() {
+      final pickedIsOlder = picked.createdAt.isBefore(other.createdAt);
+      _before = pickedIsOlder ? picked : other;
+      _after = pickedIsOlder ? other : picked;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final older = widget.checkins.skip(1).toList();
+    final canPick = widget.checkins.length > 2;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -351,21 +389,25 @@ class _CompareCardState extends State<_CompareCard> {
           Row(
             children: [
               if (_before != null) ...[
-                Expanded(child: _Photo(checkin: _before!, view: _view)),
+                Expanded(
+                    child: _Photo(
+                        checkin: _before!,
+                        view: _view,
+                        onPickDate: canPick ? () => _pick(before: true) : null)),
                 const SizedBox(width: 10),
               ],
-              Expanded(child: _Photo(checkin: widget.checkins.first, view: _view)),
+              Expanded(
+                  child: _Photo(
+                      checkin: _after,
+                      view: _view,
+                      onPickDate: canPick ? () => _pick(before: false) : null)),
               if (_before == null) const Spacer(),
             ],
           ),
-          if (older.length > 1)
-            TextButton(
-              onPressed: () => setState(
-                  () => _before = _before == older.last ? older.first : older.last),
-              child: Text(_before == older.last
-                  ? 'Comparar con el control anterior'
-                  : 'Comparar con tu primer control'),
-            ),
+          if (canPick) ...[
+            const SizedBox(height: 6),
+            Text('Toca una fecha para comparar otros controles.', style: theme.textTheme.bodySmall),
+          ],
         ],
       ),
     );
@@ -375,7 +417,8 @@ class _CompareCardState extends State<_CompareCard> {
 class _Photo extends StatelessWidget {
   final Checkin checkin;
   final PhotoView view;
-  const _Photo({required this.checkin, required this.view});
+  final VoidCallback? onPickDate;
+  const _Photo({required this.checkin, required this.view, this.onPickDate});
 
   @override
   Widget build(BuildContext context) {
@@ -428,8 +471,22 @@ class _Photo extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 6),
-        Text(_date(checkin.createdAt), style: theme.textTheme.bodySmall),
+        if (onPickDate == null) ...[
+          const SizedBox(height: 6),
+          Text(_date(checkin.createdAt), style: theme.textTheme.bodySmall),
+        ] else
+          TextButton(
+            onPressed: onPickDate,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                    child: Text(_date(checkin.createdAt),
+                        maxLines: 1, overflow: TextOverflow.ellipsis)),
+                const Icon(Icons.arrow_drop_down_rounded),
+              ],
+            ),
+          ),
         Text(_kg(checkin.weight), style: theme.textTheme.titleSmall),
       ],
     );

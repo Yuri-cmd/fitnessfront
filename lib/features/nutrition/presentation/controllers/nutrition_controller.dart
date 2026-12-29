@@ -19,6 +19,7 @@ class NutritionController extends GetxController {
   final coach = Rx<CoachAnswer?>(null);
   final adjustment = Rx<CalorieAdjustment?>(null);
   final adjustmentDismissed = false.obs;
+  final quickMeals = <QuickMeal>[].obs;
   final isApplying = false.obs;
 
   static const _dismissKey = 'calorie_adjustment_dismissed';
@@ -44,6 +45,7 @@ class NutritionController extends GetxController {
         plan.value = null;
         coach.value = null;
         adjustment.value = null;
+        quickMeals.clear();
         missingProfile.clear();
         photoHeaders = const {};
       }
@@ -69,7 +71,7 @@ class NutritionController extends GetxController {
           : DietPlan.fromJson(data['plan'] as Map<String, dynamic>);
       missingProfile.value =
           (data['missing_profile'] as List<dynamic>? ?? []).cast<String>();
-      await _loadAdjustment(prefs);
+      await Future.wait([_loadAdjustment(prefs), _loadQuickMeals()]);
     } catch (e) {
       debugPrint('Nutrition load error: $e');
       loadFailed.value = true;
@@ -93,6 +95,44 @@ class NutritionController extends GetxController {
       // Un servidor sin esta función no debe romper la pantalla.
       debugPrint('Calorie adjustment unavailable: $e');
       adjustment.value = null;
+    }
+  }
+
+  Future<void> _loadQuickMeals() async {
+    try {
+      final data = (await _service.getQuickMeals()).data as Map<String, dynamic>;
+      quickMeals.value = [
+        for (final m in data['favorites'] as List<dynamic>)
+          QuickMeal.fromJson(m as Map<String, dynamic>, favorite: true),
+        for (final m in data['frequent'] as List<dynamic>)
+          QuickMeal.fromJson(m as Map<String, dynamic>, favorite: false),
+      ];
+    } catch (e) {
+      debugPrint('Quick meals unavailable: $e');
+    }
+  }
+
+  QuickMeal? favoriteNamed(String name) => quickMeals
+      .firstWhereOrNull((q) => q.isFavorite && q.name.toLowerCase() == name.toLowerCase());
+
+  Future<String?> logQuickMeal(QuickMeal meal, String mealType) => _run(() => _service.logQuickMeal(
+      id: meal.id, favorite: meal.isFavorite, mealType: mealType, date: _today));
+
+  /// Marca o desmarca una comida registrada como favorita.
+  Future<String?> toggleFavorite(Meal meal) => _run(() {
+        final favorite = favoriteNamed(meal.name);
+        return favorite == null
+            ? _service.addFavorite(meal.id)
+            : _service.removeFavorite(favorite.id);
+      });
+
+  Future<String?> _run(Future<void> Function() action) async {
+    try {
+      await action();
+      await load();
+      return null;
+    } catch (e) {
+      return _message(e);
     }
   }
 

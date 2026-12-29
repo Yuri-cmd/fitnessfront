@@ -9,6 +9,8 @@ import 'package:fit_tracker_app/features/workout/presentation/widgets/common/rou
 import 'package:fit_tracker_app/features/workout/presentation/widgets/common/week_calendar_strip.dart';
 import 'package:fit_tracker_app/features/workout/presentation/widgets/common/timeline_entry.dart';
 import 'package:fit_tracker_app/features/workout/presentation/screens/create_routine_screen.dart';
+import 'package:fit_tracker_app/features/workout/presentation/screens/programs_screen.dart';
+import 'package:fit_tracker_app/features/workout/presentation/widgets/common/deload_card.dart';
 import 'package:fit_tracker_app/features/workout/presentation/screens/training_session_screen.dart';
 import 'package:fit_tracker_app/features/workout/presentation/screens/streak_celebration_screen.dart';
 import 'package:fit_tracker_app/features/workout/presentation/screens/one_rm_screen.dart';
@@ -177,22 +179,32 @@ class _RoutinesTab extends StatelessWidget {
         if (c.workoutLogs.isEmpty) {
           return OnboardingView(
             onCreate: () => Get.to(() => const CreateRoutineScreen()),
+            onPrograms: () => Get.to(() => const ProgramsScreen()),
           );
         }
         return WorkoutEmptyState(
           icon: Icons.fitness_center_outlined,
           title: 'No hay rutinas creadas',
           subtitle: 'Empieza creando tu primer plan de entrenamiento',
-          action: TextButton.icon(
-            onPressed: c.toggleArchived,
-            icon: const Icon(Icons.archive_outlined),
-            label: const Text('Ver archivadas'),
+          action: Column(
+            children: [
+              ElevatedButton(
+                onPressed: () => Get.to(() => const ProgramsScreen()),
+                child: const Text('Ver programas listos'),
+              ),
+              TextButton.icon(
+                onPressed: c.toggleArchived,
+                icon: const Icon(Icons.archive_outlined),
+                label: const Text('Ver archivadas'),
+              ),
+            ],
           ),
         );
       }
       return ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
         children: [
+          const DeloadCard(),
           // Active routines
           ...c.routines.map((routine) => RoutineCard(
                 routine: routine,
@@ -204,8 +216,16 @@ class _RoutinesTab extends StatelessWidget {
                 onArchive: () => _confirmArchive(routine, c),
               )),
 
-          // Archive toggle button
           const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => Get.to(() => const ProgramsScreen()),
+            icon: const Icon(Icons.auto_awesome_mosaic_outlined),
+            label: const Text('Ver programas listos'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
+          ),
+
+          // Archive toggle button
+          const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: c.toggleArchived,
             icon: Icon(c.showArchived.value

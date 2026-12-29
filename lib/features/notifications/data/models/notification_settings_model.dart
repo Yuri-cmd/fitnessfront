@@ -10,6 +10,14 @@ class NotificationSettings {
   final String eveningTime;
   final bool birthdayEnabled;
 
+  /// Días ISO (1 = lunes). Vacío = todos los días.
+  final List<int> trainingDays;
+  final bool weighInEnabled;
+  final String weighInTime;
+  final bool mealEnabled;
+  final String mealTime;
+  final bool weeklyReportEnabled;
+
   const NotificationSettings({
     required this.workoutEnabled,
     required this.workoutTime,
@@ -21,6 +29,12 @@ class NotificationSettings {
     required this.eveningEnabled,
     required this.eveningTime,
     required this.birthdayEnabled,
+    required this.trainingDays,
+    required this.weighInEnabled,
+    required this.weighInTime,
+    required this.mealEnabled,
+    required this.mealTime,
+    required this.weeklyReportEnabled,
   });
 
   factory NotificationSettings.fromJson(Map<String, dynamic> json) =>
@@ -41,5 +55,13 @@ class NotificationSettings {
             json['evening_motivation_time'] as String? ?? '21:00',
         birthdayEnabled:
             json['birthday_notification_enabled'] as bool? ?? true,
+        trainingDays: (json['training_days'] as List<dynamic>? ?? [])
+            .map((d) => (d as num).toInt())
+            .toList(),
+        weighInEnabled: json['weigh_in_reminder_enabled'] as bool? ?? true,
+        weighInTime: json['weigh_in_reminder_time'] as String? ?? '07:30',
+        mealEnabled: json['meal_reminder_enabled'] as bool? ?? true,
+        mealTime: json['meal_reminder_time'] as String? ?? '14:30',
+        weeklyReportEnabled: json['weekly_report_enabled'] as bool? ?? true,
       );
 }

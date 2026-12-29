@@ -55,7 +55,9 @@ class _Chip extends StatelessWidget {
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.surface,
+          color: selected
+              ? AppColors.primary
+              : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
               color: selected
@@ -65,7 +67,9 @@ class _Chip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : AppColors.textBody,
+            color: selected
+                ? AppColors.onPrimary
+                : Theme.of(context).colorScheme.onSurface,
             fontWeight: selected ? FontWeight.bold : FontWeight.normal,
             fontSize: 12,
           ),

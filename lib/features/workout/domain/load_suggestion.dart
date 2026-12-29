@@ -10,11 +10,15 @@ class LoggedSet {
   /// el objetivo de la rutina en vez de las reps hechas.
   final bool repsTracked;
 
+  /// Repeticiones en reserva (3 = 3 o más). Nulo si no se anotó.
+  final int? rir;
+
   const LoggedSet({
     required this.setNumber,
     required this.reps,
     required this.weight,
     required this.repsTracked,
+    this.rir,
   });
 
   factory LoggedSet.fromJson(Map<String, dynamic> json) => LoggedSet(
@@ -22,6 +26,7 @@ class LoggedSet {
         reps: (json['reps'] as num).toInt(),
         weight: (json['weight_kg'] as num).toDouble(),
         repsTracked: json['reps_tracked'] == true,
+        rir: (json['rir'] as num?)?.toInt(),
       );
 }
 
@@ -50,7 +55,7 @@ class LastSession {
   }
 }
 
-enum LoadAction { increase, repeat, decrease }
+enum LoadAction { increase, repeat, decrease, deload }
 
 class LoadSuggestion {
   final LoadAction action;
@@ -94,10 +99,12 @@ String formatKg(double kg) {
 
 /// Doble progresión: con el mismo peso se suben reps hasta el tope del rango
 /// en todas las series; entonces se sube el peso y se vuelve al mínimo.
+/// Las reps en reserva (RIR) afinan la decisión y [deload] aligera la carga.
 LoadSuggestion? suggestLoad({
   required ExercisePivot pivot,
   required LastSession? last,
   String? muscleGroup,
+  bool deload = false,
 }) {
   if (last == null) return null;
   final weighted = last.sets.where((s) => s.weight > 0).toList();
@@ -113,6 +120,16 @@ LoadSuggestion? suggestLoad({
       ? '${formatKg(top)} kg × ${atTop.map((s) => s.reps).join(' · ')}'
       : '${formatKg(top)} kg';
 
+  if (deload) {
+    final light = _roundTo(top * 0.85, top > 20 ? 2.5 : 0.5);
+    return LoadSuggestion(
+      action: LoadAction.deload,
+      weight: light,
+      title: 'Descarga: usa ${formatKg(light)} kg y termina con facilidad',
+      lastSummary: summary,
+    );
+  }
+
   if (!tracked) {
     return LoadSuggestion(
       action: LoadAction.repeat,
@@ -124,7 +141,10 @@ LoadSuggestion? suggestLoad({
 
   final allAtTop = atTop.length >= pivot.sets &&
       atTop.every((s) => s.reps >= maxReps);
-  if (allAtTop) {
+  // Todas las series en rango y con 3 o más reps en reserva: el peso quedó corto.
+  final tooEasy = atTop.length >= pivot.sets &&
+      atTop.every((s) => s.reps >= minReps && (s.rir ?? 0) >= 3);
+  if (allAtTop || tooEasy) {
     final next = _roundTo(top + loadIncrement(top, muscleGroup), 0.5);
     return LoadSuggestion(
       action: LoadAction.increase,
@@ -148,10 +168,13 @@ LoadSuggestion? suggestLoad({
     }
   }
 
+  final toFailure = atTop.every((s) => s.rir == 0);
   return LoadSuggestion(
     action: LoadAction.repeat,
     weight: top,
-    title: 'Mantén ${formatKg(top)} kg y suma 1 rep',
+    title: toFailure
+        ? 'Repite ${formatKg(top)} kg: la última vez fuiste al límite'
+        : 'Mantén ${formatKg(top)} kg y suma 1 rep',
     lastSummary: summary,
   );
 }
