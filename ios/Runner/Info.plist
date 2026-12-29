@@ -40,6 +40,28 @@
 	<string>Power Stack accede a tu galería para que elijas fotos de tus comidas y analizarlas.</string>
 	<key>NSUserNotificationUsageDescription</key>
 	<string>Power Stack enviará notificaciones para recordarte tus rutinas de entrenamiento.</string>
+	<!-- Ciclo de vida UIScene: obligatorio para apps compiladas con el SDK de iOS 27 -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneDelegateClassName</key>
+					<string>FlutterSceneDelegate</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

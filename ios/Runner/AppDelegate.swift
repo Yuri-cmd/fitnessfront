@@ -140,7 +140,7 @@ private class LiveActivityManager {
 // ── AppDelegate ───────────────────────────────────────────────────────────────
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
 
     private var liveActivityManager: Any?
 
@@ -148,26 +148,30 @@ private class LiveActivityManager {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        GeneratedPluginRegistrant.register(with: self)
-
         // Request notification permission for background rest-end alerts
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
 
-        if #available(iOS 16.1, *) {
-            setupLiveActivityChannel()
-        }
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 
+    // Con el ciclo de vida UIScene el motor de Flutter se crea junto con la escena,
+    // después de didFinishLaunching: plugins y canales se registran aquí.
+    func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+        GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+        if #available(iOS 16.1, *) {
+            setupLiveActivityChannel(messenger: engineBridge.applicationRegistrar.messenger())
+        }
+    }
+
     @available(iOS 16.1, *)
-    private func setupLiveActivityChannel() {
+    private func setupLiveActivityChannel(messenger: FlutterBinaryMessenger) {
         let manager = LiveActivityManager()
         liveActivityManager = manager
 
-        guard let controller = window?.rootViewController as? FlutterViewController else { return }
         let channel = FlutterMethodChannel(
             name: "com.powerstack.live_activity",
-            binaryMessenger: controller.binaryMessenger
+            binaryMessenger: messenger
         )
 
         channel.setMethodCallHandler { [weak manager] call, result in
