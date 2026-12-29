@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
-import 'package:fit_tracker_app/core/theme/app_radii.dart';
+import 'package:fit_tracker_app/core/widgets/app_card.dart';
 import 'package:fit_tracker_app/features/stats/data/models/stats_models.dart';
 import 'package:fit_tracker_app/features/stats/presentation/controllers/stats_controller.dart';
 
@@ -149,10 +149,12 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: Text(title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Colors.grey,
-                fontSize: 12)),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.6),
+                )),
       );
 }
 
@@ -161,11 +163,9 @@ class StatsCard extends StatelessWidget {
   const StatsCard(this.child, {super.key});
 
   @override
-  Widget build(BuildContext context) => Card(
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.lg)),
-        child: Padding(padding: const EdgeInsets.all(20), child: child),
+  Widget build(BuildContext context) => SizedBox(
+        width: double.infinity,
+        child: AppCard(padding: const EdgeInsets.all(20), child: child),
       );
 }
 
@@ -175,16 +175,19 @@ class EmptyState extends StatelessWidget {
   const EmptyState(this.icon, this.msg, {super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Column(
-          children: [
-            Icon(icon, size: 48, color: Colors.grey.withValues(alpha: 0.3)),
-            const SizedBox(height: 12),
-            Text(msg,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.grey)),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurface;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Column(
+        children: [
+          Icon(icon, size: 44, color: muted.withValues(alpha: 0.25)),
+          const SizedBox(height: 12),
+          Text(msg,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: muted.withValues(alpha: 0.6))),
+        ],
+      ),
+    );
+  }
 }

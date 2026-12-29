@@ -57,16 +57,16 @@ class _SplashScreenState extends State<SplashScreen>
                   'POWER STACK',
                   style: Theme.of(context).textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.w900,
-                        letterSpacing: 5,
-                        color: Colors.black87,
+                        letterSpacing: 3,
+                        color: AppColors.onPrimary,
                       ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Entrena, come mejor y mide tu progreso',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        letterSpacing: 2.5,
-                        color: Colors.black.withValues(alpha: 0.50),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.onPrimary.withValues(alpha: 0.65),
                       ),
                 ),
                 const SizedBox(height: 64),
@@ -76,7 +76,7 @@ class _SplashScreenState extends State<SplashScreen>
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
                     valueColor: AlwaysStoppedAnimation(
-                      Colors.black.withValues(alpha: 0.35),
+                      AppColors.onPrimary.withValues(alpha: 0.45),
                     ),
                   ),
                 ),

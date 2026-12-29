@@ -213,7 +213,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
         actions: [
           if (_isEditing)
             IconButton(
-              icon: const Icon(Icons.delete_outline, color: AppColors.alert),
+              icon: const Icon(Icons.delete_outline, color: AppColors.error),
               onPressed: _confirmDelete,
             ),
         ],
@@ -624,14 +624,14 @@ class _ExerciseTile extends StatelessWidget {
             ),
             // Actions
             IconButton(
-              icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
+              icon: const Icon(Icons.edit_outlined, color: AppColors.primaryStrong),
               onPressed: onEdit,
               iconSize: 20,
               constraints: const BoxConstraints(),
               padding: const EdgeInsets.all(8),
             ),
             IconButton(
-              icon: const Icon(Icons.delete_outline, color: AppColors.alert),
+              icon: const Icon(Icons.delete_outline, color: Colors.grey),
               onPressed: onDelete,
               iconSize: 20,
               constraints: const BoxConstraints(),

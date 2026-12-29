@@ -43,14 +43,15 @@ class StreakRing extends StatelessWidget {
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('🔥', style: TextStyle(fontSize: 32)),
-                const SizedBox(height: 4),
+                const Icon(Icons.local_fire_department_rounded,
+                    size: 30, color: Color(0xFFFF7A1A)),
+                const SizedBox(height: 2),
                 AnimatedBuilder(
                   animation: countAnim,
                   builder: (_, __) => Text(
                     '${countAnim.value}',
                     style: TextStyle(
-                        fontSize: 72,
+                        fontSize: 64,
                         fontWeight: FontWeight.w900,
                         color: colors.text,
                         height: 1),
@@ -63,25 +64,23 @@ class StreakRing extends StatelessWidget {
                       color: colors.sub,
                       fontWeight: FontWeight.w500),
                 ),
+                const SizedBox(height: 10),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
+                  ),
+                  child: Text(
+                    'Meta: $nextMilestone días',
+                    style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.primaryStrong,
+                        fontWeight: FontWeight.w700),
+                  ),
+                ),
               ],
-            ),
-            Positioned(
-              bottom: 10,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(AppRadii.sm),
-                ),
-                child: Text(
-                  'Meta: $nextMilestone días',
-                  style: TextStyle(
-                      fontSize: 10,
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold),
-                ),
-              ),
             ),
           ],
         ),

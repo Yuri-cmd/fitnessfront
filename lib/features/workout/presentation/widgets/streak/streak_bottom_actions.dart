@@ -46,15 +46,15 @@ class StreakBottomActions extends StatelessWidget {
                 onPressed: Get.back,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.onPrimary,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadii.md)),
                   elevation: 0,
                 ),
                 child: Text(
-                  '¡VAMOS, ${userName.split(' ').first.toUpperCase()}!',
+                  '¡Vamos, ${userName.split(' ').first}!',
                   style: const TextStyle(
-                      fontWeight: FontWeight.w900, fontSize: 16),
+                      fontWeight: FontWeight.w800, fontSize: 16),
                 ),
               ),
             ),
