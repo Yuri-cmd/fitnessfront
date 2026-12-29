@@ -112,7 +112,14 @@ class DietPlan {
   final List<PlanDay> days;
   final List<String> tips;
 
-  DietPlan._(this.goal, this.targets, this.preferences, Map<String, dynamic> plan)
+  /// Calorías de la fórmula al crear el plan (antes de los ajustes).
+  final int? baseCalories;
+
+  /// Último ajuste automático; el menú se generó antes de esa fecha.
+  final DateTime? adjustedAt;
+
+  DietPlan._(this.goal, this.targets, this.preferences, Map<String, dynamic> plan,
+      {this.baseCalories, this.adjustedAt})
       : summary = plan['summary']?.toString() ?? '',
         days = _maps(plan['days']).map(PlanDay.fromJson).toList(),
         tips = _strings(plan['tips']);
@@ -125,7 +132,48 @@ class DietPlan {
             ? json['preferences'] as Map<String, dynamic>
             : const {},
         json['plan'] as Map<String, dynamic>,
+        baseCalories: (json['base_calories'] as num?)?.toInt(),
+        adjustedAt: json['adjusted_at'] != null
+            ? DateTime.tryParse(json['adjusted_at'].toString())?.toLocal()
+            : null,
       );
+}
+
+/// Revisión quincenal de calorías según el ritmo real del peso.
+class CalorieAdjustment {
+  /// waiting, on_track, adjust, adherence o limit.
+  final String status;
+  final String title;
+  final String message;
+  final int calories;
+  final int delta;
+  final Macros? newTargets;
+  final double? weeklyRate;
+  final double? weeklyPercent;
+  final int? avgIntake;
+  final DateTime? nextCheckAt;
+
+  CalorieAdjustment.fromJson(Map<String, dynamic> json)
+      : status = json['status']?.toString() ?? 'waiting',
+        title = json['title']?.toString() ?? '',
+        message = json['message']?.toString() ?? '',
+        calories = (json['calories'] as num?)?.toInt() ?? 0,
+        delta = (json['delta'] as num?)?.toInt() ?? 0,
+        newTargets = json['new_targets'] is Map<String, dynamic>
+            ? Macros.fromJson(json['new_targets'] as Map<String, dynamic>)
+            : null,
+        weeklyRate = (json['weekly_rate'] as num?)?.toDouble(),
+        weeklyPercent = (json['weekly_percent'] as num?)?.toDouble(),
+        avgIntake = (json['avg_intake'] as num?)?.toInt(),
+        nextCheckAt = json['next_check_at'] != null
+            ? DateTime.tryParse(json['next_check_at'].toString())
+            : null;
+
+  /// Hay algo que la persona debería ver o decidir.
+  bool get needsAttention => status == 'adjust' || status == 'adherence' || status == 'limit';
+
+  /// Identifica esta propuesta para recordar si se descartó.
+  String get signature => '$status:$calories:${nextCheckAt?.toIso8601String()}';
 }
 
 class CoachAnswer {

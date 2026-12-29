@@ -19,6 +19,10 @@ class NutritionService {
   Future<Response> generatePlan(Map<String, dynamic> data) =>
       _dio.post('/diet/plan', data: data, options: _slow);
 
+  Future<Response> getAdjustment() => _dio.get('/diet/adjustment');
+
+  Future<Response> applyAdjustment() => _dio.post('/diet/adjustment');
+
   Future<Response> getDay(String date) =>
       _dio.get('/diet/day', queryParameters: {'date': date});
 

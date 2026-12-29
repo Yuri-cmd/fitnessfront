@@ -9,6 +9,7 @@ import 'package:fit_tracker_app/features/nutrition/data/models/nutrition_models.
 import 'package:fit_tracker_app/features/nutrition/presentation/controllers/nutrition_controller.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/screens/plan_form_screen.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/add_meal_sheet.dart';
+import 'package:fit_tracker_app/features/nutrition/presentation/widgets/adjustment_card.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/macro_summary.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/meal_card.dart';
 
@@ -90,8 +91,9 @@ class _TodayTab extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             child: MacroSummary(totals: day.totals, targets: day.targets),
           ),
+          const SizedBox(height: 12),
+          const AdjustmentCard(compact: true),
           if (day.targets == null) ...[
-            const SizedBox(height: 12),
             AppCard(
               onTap: () => openPlanForm(context),
               child: const Row(
@@ -105,7 +107,7 @@ class _TodayTab extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 12),
+          if (day.targets == null) const SizedBox(height: 12),
           const _CoachCard(),
           const SizedBox(height: 20),
           Text('Comidas de hoy', style: theme.textTheme.titleMedium),
@@ -303,12 +305,27 @@ class _PlanTab extends StatelessWidget {
                   Text(
                       'Proteína ${t.protein.round()} g · Carbohidratos ${t.carbs.round()} g · Grasas ${t.fat.round()} g',
                       style: theme.textTheme.bodySmall),
+                  if (plan.baseCalories != null && plan.baseCalories != t.calories) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Ajustada según tu progreso (empezó en ${plan.baseCalories} kcal)',
+                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.brandText(context)),
+                    ),
+                  ],
                   const SizedBox(height: 10),
                   Text(plan.summary, style: theme.textTheme.bodyMedium),
+                  if (plan.adjustedAt != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      'Tu menú se armó antes del último ajuste: ajusta un poco las porciones o genera otra dieta.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
                 ],
               ),
             ),
             const SizedBox(height: 12),
+            const AdjustmentCard(),
             for (final (i, day) in plan.days.indexed) ...[
               AppCard(
                 padding: EdgeInsets.zero,

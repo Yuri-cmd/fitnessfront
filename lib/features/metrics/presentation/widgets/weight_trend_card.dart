@@ -126,11 +126,11 @@ class _Insight extends StatelessWidget {
         final when = eta == null ? 'en más de 2 años' : 'hacia ${DateFormat("d 'de' MMMM", 'es_ES').format(eta)}';
         if (losing && pct > 1) {
           return (Icons.warning_amber_rounded, AppColors.warning,
-              'Bajas muy rápido (${pct.toStringAsFixed(1).replaceAll('.', ',')} % por semana). Más de 1 % puede costarte músculo: sube un poco las calorías.');
+              'Bajas muy rápido (${pct.toStringAsFixed(1).replaceAll('.', ',')}\u00A0% por semana). Más de 1\u00A0% puede costarte músculo: sube un poco las calorías.');
         }
         if (!losing && pct > 0.5) {
           return (Icons.warning_amber_rounded, AppColors.warning,
-              'Subes rápido: más de 0,5 % por semana suele ser grasa. Baja un poco las calorías.');
+              'Subes rápido: más de 0,5\u00A0% por semana suele ser grasa. Baja un poco las calorías.');
         }
         return (Icons.check_circle_outline_rounded, brand,
             'Buen ritmo. Llegarías a ${_kg(goal).replaceAll(',0', '')} kg $when.');

@@ -17,6 +17,11 @@ class NutritionController extends GetxController {
   final day = Rx<NutritionDay?>(null);
   final plan = Rx<DietPlan?>(null);
   final coach = Rx<CoachAnswer?>(null);
+  final adjustment = Rx<CalorieAdjustment?>(null);
+  final adjustmentDismissed = false.obs;
+  final isApplying = false.obs;
+
+  static const _dismissKey = 'calorie_adjustment_dismissed';
   final missingProfile = <String>[].obs;
   final isLoading = false.obs;
   final loadFailed = false.obs;
@@ -38,6 +43,7 @@ class NutritionController extends GetxController {
         day.value = null;
         plan.value = null;
         coach.value = null;
+        adjustment.value = null;
         missingProfile.clear();
         photoHeaders = const {};
       }
@@ -63,11 +69,53 @@ class NutritionController extends GetxController {
           : DietPlan.fromJson(data['plan'] as Map<String, dynamic>);
       missingProfile.value =
           (data['missing_profile'] as List<dynamic>? ?? []).cast<String>();
+      await _loadAdjustment(prefs);
     } catch (e) {
       debugPrint('Nutrition load error: $e');
       loadFailed.value = true;
     }
     isLoading.value = false;
+  }
+
+  Future<void> _loadAdjustment(SharedPreferences prefs) async {
+    if (plan.value == null) {
+      adjustment.value = null;
+      return;
+    }
+    try {
+      final response = await _service.getAdjustment();
+      final data = (response.data as Map<String, dynamic>)['adjustment'];
+      final value = data is Map<String, dynamic> ? CalorieAdjustment.fromJson(data) : null;
+      adjustment.value = value;
+      adjustmentDismissed.value =
+          value != null && prefs.getString(_dismissKey) == value.signature;
+    } catch (e) {
+      // Un servidor sin esta función no debe romper la pantalla.
+      debugPrint('Calorie adjustment unavailable: $e');
+      adjustment.value = null;
+    }
+  }
+
+  /// Oculta la propuesta en «Hoy» hasta la siguiente revisión.
+  Future<void> dismissAdjustment() async {
+    final value = adjustment.value;
+    if (value == null) return;
+    adjustmentDismissed.value = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_dismissKey, value.signature);
+  }
+
+  Future<String?> applyAdjustment() async {
+    isApplying.value = true;
+    String? error;
+    try {
+      await _service.applyAdjustment();
+      await load();
+    } catch (e) {
+      error = _message(e);
+    }
+    isApplying.value = false;
+    return error;
   }
 
   /// Devuelve `null` si salió bien, o el mensaje de error para mostrar.
@@ -137,7 +185,7 @@ class NutritionController extends GetxController {
       final status = error.response?.statusCode;
       final data = error.response?.data;
       if (status == 429) return 'Hiciste muchas consultas seguidas. Espera un minuto.';
-      if ((status == 422 || status == 503) && data is Map && data['message'] != null) {
+      if ((status == 409 || status == 422 || status == 503) && data is Map && data['message'] != null) {
         return data['message'].toString();
       }
       if (status == 413) return 'La foto pesa demasiado.';
