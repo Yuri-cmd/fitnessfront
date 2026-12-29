@@ -16,7 +16,7 @@ class PersonalRecordsCard extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader('RÉCORDS PERSONALES (TOP 10)'),
+          SectionHeader('Récords personales'),
           StatsCard(
             records.isEmpty
                 ? EmptyState(Icons.emoji_events,
@@ -76,7 +76,7 @@ class _PrRow extends StatelessWidget {
                 Text(record.name,
                     style: const TextStyle(fontWeight: FontWeight.w600)),
                 if (record.muscleGroup != null)
-                  Text(record.muscleGroup!.toUpperCase(),
+                  Text(record.muscleGroup!,
                       style:
                           const TextStyle(fontSize: 10, color: Colors.grey)),
               ],

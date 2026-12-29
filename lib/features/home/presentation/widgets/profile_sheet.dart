@@ -150,7 +150,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                 controller: scroll,
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
                 children: [
-                  const SectionLabel('MEDIDAS CORPORALES', letterSpacing: 1.4),
+                  const SectionLabel('Medidas corporales', letterSpacing: 0.1),
                   const SizedBox(height: 12),
                   Row(children: [
                     Expanded(child: _numField(_heightCtrl,  'Talla (cm)',  Icons.height_rounded)),
@@ -161,7 +161,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                   _numField(_goalCtrl, 'Peso objetivo (kg)', Icons.flag_outlined),
                   const SizedBox(height: 24),
 
-                  const SectionLabel('FECHA DE NACIMIENTO', letterSpacing: 1.4),
+                  const SectionLabel('Fecha de nacimiento', letterSpacing: 0.1),
                   const SizedBox(height: 12),
                   GestureDetector(
                     onTap: _pickDate,
@@ -196,7 +196,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                   ),
                   const SizedBox(height: 24),
 
-                  const SectionLabel('GÉNERO', letterSpacing: 1.4),
+                  const SectionLabel('Género', letterSpacing: 0.1),
                   const SizedBox(height: 12),
                   Row(children: [
                     Expanded(child: _genderChip('male',   'Masculino', Icons.male_rounded)),
@@ -205,7 +205,7 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                   ]),
                   const SizedBox(height: 24),
 
-                  const SectionLabel('NIVEL DE ACTIVIDAD', letterSpacing: 1.4),
+                  const SectionLabel('Nivel de actividad', letterSpacing: 0.1),
                   const SizedBox(height: 12),
                   ..._activities.map((a) => _activityTile(a.$1, a.$2, a.$3)),
                   const SizedBox(height: 8),

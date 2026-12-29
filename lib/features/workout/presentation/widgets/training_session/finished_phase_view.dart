@@ -51,12 +51,12 @@ class FinishedPhaseView extends GetView<TrainingSessionController> {
                   ),
                   const SizedBox(height: 14),
                   const Text(
-                    '¡ENTRENAMIENTO COMPLETADO!',
+                    '¡Entrenamiento completado!',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
-                      letterSpacing: 1.5,
+                      letterSpacing: 0.1,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -124,11 +124,11 @@ class FinishedPhaseView extends GetView<TrainingSessionController> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'RESUMEN',
+                    'Resumen',
                     style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
+                        letterSpacing: 0.1,
                         color: colorScheme.onSurface.withValues(alpha: 0.4)),
                   ),
                   const SizedBox(height: 14),
@@ -220,7 +220,7 @@ class FinishedPhaseView extends GetView<TrainingSessionController> {
                   children: [
                     Icon(Icons.save_outlined, size: 20),
                     SizedBox(width: 8),
-                    Text('GUARDAR ENTRENAMIENTO',
+                    Text('Guardar entrenamiento',
                         style: TextStyle(
                             fontSize: 15, fontWeight: FontWeight.w900)),
                   ],
@@ -238,13 +238,13 @@ class FinishedPhaseView extends GetView<TrainingSessionController> {
                   actions: [
                     TextButton(
                       onPressed: () => Get.back(result: false),
-                      child: const Text('CANCELAR'),
+                      child: const Text('Cancelar'),
                     ),
                     TextButton(
                       onPressed: () => Get.back(result: true),
                       style: TextButton.styleFrom(
                           foregroundColor: AppColors.error),
-                      child: const Text('DESCARTAR'),
+                      child: const Text('Descartar'),
                     ),
                   ],
                 ));

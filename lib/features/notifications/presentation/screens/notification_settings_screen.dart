@@ -54,7 +54,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                       borderRadius: 12,
                     );
                   },
-                  child: const Text('GUARDAR',
+                  child: const Text('Guardar',
                       style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.bold)),
@@ -235,12 +235,12 @@ class _WaterSection extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Text('META DIARIA',
+                Text('Meta diaria',
                     style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        letterSpacing: 1.2)),
+                        letterSpacing: 0.1)),
                 const Spacer(),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -265,12 +265,12 @@ class _WaterSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            Text('HORARIOS',
+            Text('Horarios',
                 style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    letterSpacing: 1.2)),
+                    letterSpacing: 0.1)),
             const SizedBox(height: 10),
             ...List.generate(times.length, (i) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),

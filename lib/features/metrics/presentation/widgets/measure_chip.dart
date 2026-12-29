@@ -38,7 +38,7 @@ class MeasureChip extends StatelessWidget {
                   fontSize: 9,
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  letterSpacing: 1)),
+                  letterSpacing: 0.1)),
           const SizedBox(height: 2),
           Row(
             mainAxisSize: MainAxisSize.min,

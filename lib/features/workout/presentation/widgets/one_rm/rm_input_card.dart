@@ -21,7 +21,7 @@ class RmInputCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _LabeledField(
-                    label: 'PESO LEVANTADO',
+                    label: 'Peso levantado',
                     child: TextField(
                       controller: c.weightCtrl,
                       keyboardType: const TextInputType.numberWithOptions(
@@ -38,7 +38,7 @@ class RmInputCard extends StatelessWidget {
                 const SizedBox(width: 16),
                 Expanded(
                   child: _LabeledField(
-                    label: 'REPETICIONES',
+                    label: 'Repeticiones',
                     child: TextField(
                       controller: c.repsCtrl,
                       keyboardType: TextInputType.number,
@@ -66,9 +66,9 @@ class RmInputCard extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadii.sm)),
                 ),
-                child: const Text('CALCULAR',
+                child: const Text('Calcular',
                     style: TextStyle(
-                        fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                        fontWeight: FontWeight.w900, letterSpacing: 0.1)),
               ),
             ),
           ],

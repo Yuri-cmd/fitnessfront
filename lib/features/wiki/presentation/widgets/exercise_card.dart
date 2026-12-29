@@ -35,7 +35,7 @@ class ExerciseCard extends StatelessWidget {
         ),
         subtitle: muscle != null && muscle.isNotEmpty
             ? Text(
-                muscle.toUpperCase(),
+                muscle,
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontSize: 11,

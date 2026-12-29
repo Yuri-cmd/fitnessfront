@@ -19,19 +19,27 @@ class BmiSummaryCard extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _MetricItem('PESO ACTUAL',
+              _MetricItem('Peso actual',
                   c.weight.value != null ? '${c.weight.value} kg' : '?'),
               _MetricItem(
                   'IMC', c.bmi.value?.toStringAsFixed(1) ?? '--'),
               _MetricItem(
-                  'META',
-                  c.weightToLose > 0
-                      ? '-${c.weightToLose.toStringAsFixed(1)} kg'
-                      : 'OK'),
+                  c.goalWeight.value != null ? 'Para tu meta' : 'Meta',
+                  _goalText(c)),
             ],
           ),
         ));
   }
+}
+
+/// Distancia al peso objetivo del perfil; sin objetivo, invita a definirlo.
+String _goalText(FitnessController c) {
+  final goal = c.goalWeight.value;
+  final weight = c.weight.value;
+  if (goal == null || weight == null) return 'Sin definir';
+  final diff = weight - goal;
+  if (diff.abs() < 0.1) return '¡Logrado!';
+  return '${diff > 0 ? '-' : '+'}${diff.abs().toStringAsFixed(1)} kg';
 }
 
 class _MetricItem extends StatelessWidget {
@@ -42,17 +50,13 @@ class _MetricItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
         children: [
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 10,
-                  color: Colors.grey,
-                  fontWeight: FontWeight.bold)),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 4),
           Text(value,
-              style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary)),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.primary
+                      : AppColors.primaryStrong)),
         ],
       );
 }

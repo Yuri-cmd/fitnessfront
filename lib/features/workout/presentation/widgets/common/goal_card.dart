@@ -15,7 +15,7 @@ class GoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isWeekly = goal.type == 'workouts_weekly';
-    final typeLabel = isWeekly ? 'Entrenamientos Semanales' : 'Peso Objetivo';
+    final typeLabel = isWeekly ? 'Entrenamientos por semana' : 'Peso objetivo';
     final target = goal.targetValue;
     final current = goal.currentValue;
     final progress = isWeekly
@@ -35,24 +35,19 @@ class GoalCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  typeLabel.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
-                ),
+                Text(typeLabel, style: Theme.of(context).textTheme.titleSmall),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline,
-                      color: AppColors.alert, size: 20),
+                  tooltip: 'Eliminar meta',
+                  icon: Icon(Icons.delete_outline,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      size: 20),
                   onPressed: () => onDelete(goal.id),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              isWeekly ? '$target Sesiones' : '$target kg',
+              isWeekly ? '${goal.targetValue.round()} ${goal.targetValue.round() == 1 ? 'sesión' : 'sesiones'}' : '$target kg',
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,

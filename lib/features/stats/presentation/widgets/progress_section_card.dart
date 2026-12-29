@@ -21,7 +21,7 @@ class ProgressSectionCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader('PROGRESO POR EJERCICIO / RUTINA'),
+        const SectionHeader('Progreso por ejercicio o rutina'),
         StatsCard(
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

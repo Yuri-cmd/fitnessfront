@@ -400,13 +400,13 @@ class TrainingSessionController extends GetxController with WidgetsBindingObserv
   }
 
   String get nextActionLabel {
-    if (isLastOfAll) return 'TERMINAR';
+    if (isLastOfAll) return 'Terminar';
     if (_steps[_stepIdx].skipRestAfter) return 'SUPERSERIE →';
-    if (isLastSet) return isLastEx ? 'TERMINAR' : 'SIGUIENTE EJERCICIO';
+    if (isLastSet) return isLastEx ? 'Terminar' : 'Siguiente ejercicio';
     final nextIdx = currentSetIdx.value + 1;
     final isNextWarmup =
         currentEx != null && nextIdx < currentEx!.pivot!.warmupSets;
-    return isNextWarmup ? 'SIGUIENTE APROX.' : 'SIGUIENTE SERIE';
+    return isNextWarmup ? 'Siguiente aproximación' : 'Siguiente serie';
   }
 
   String get completedSetLabel {

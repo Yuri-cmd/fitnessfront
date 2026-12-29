@@ -69,7 +69,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
           Obx(() => Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('AÑADIR EJERCICIO',
+                  const Text('Añadir ejercicio',
                       style: TextStyle(
                           fontSize: 20, fontWeight: FontWeight.bold)),
                   if (_c.isLoadingExercises.value)
@@ -100,14 +100,14 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
               onSaved: (ex) => setState(() => _selectedEx = ex),
             ),
             icon: const Icon(Icons.add),
-            label: const Text('¿NO ESTÁ EN LA LISTA? CRÉALO AQUÍ'),
+            label: const Text('¿No está en la lista? Créalo aquí'),
           ),
           const Divider(),
           Expanded(child: Obx(() => _buildExerciseList())),
           const Divider(),
           const SizedBox(height: 12),
           // ── Series efectivas ──
-          _sectionLabel('SERIES EFECTIVAS'),
+          _sectionLabel('Series efectivas'),
           Row(
             children: [
               Expanded(
@@ -167,7 +167,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(double.infinity, 55),
             ),
-            child: const Text('AÑADIR A LA RUTINA'),
+            child: const Text('Añadir a la rutina'),
           ),
         ],
       ),
@@ -182,7 +182,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
               fontSize: 10,
               fontWeight: FontWeight.bold,
               color: AppColors.primary,
-              letterSpacing: 1)),
+              letterSpacing: 0.1)),
     );
   }
 
@@ -199,7 +199,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _c.loadExercises,
-              child: const Text('CARGAR EJERCICIOS'),
+              child: const Text('Cargar ejercicios'),
             ),
           ],
         ),
@@ -283,8 +283,8 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
       StatefulBuilder(
         builder: (_, setDialog) => AlertDialog(
           title: Text(existingEx == null
-              ? 'NUEVO EJERCICIO'
-              : 'EDITAR CATÁLOGO'),
+              ? 'Nuevo ejercicio'
+              : 'Editar ejercicio'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -308,7 +308,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
           ),
           actions: [
             TextButton(
-                onPressed: Get.back, child: const Text('CANCELAR')),
+                onPressed: Get.back, child: const Text('Cancelar')),
             ElevatedButton(
               onPressed: () async {
                 if (nameCtrl.text.isEmpty) return;
@@ -321,8 +321,8 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                 Get.back();
               },
               child: Text(existingEx == null
-                  ? 'CREAR Y SELECCIONAR'
-                  : 'ACTUALIZAR'),
+                  ? 'Crear y seleccionar'
+                  : 'Actualizar'),
             ),
           ],
         ),

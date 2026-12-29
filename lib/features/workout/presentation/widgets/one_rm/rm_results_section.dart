@@ -20,11 +20,11 @@ class RmResultsSection extends StatelessWidget {
           const SizedBox(height: 24),
           _AverageCard(avgRm: c.avgRm),
           const SizedBox(height: 12),
-          const SectionLabel('DESGLOSE POR FÓRMULA'),
+          const SectionLabel('Desglose por fórmula'),
           const SizedBox(height: 8),
           _FormulaCard(results: results),
           const SizedBox(height: 12),
-          const SectionLabel('TABLA DE CARGA'),
+          const SectionLabel('Tabla de carga'),
           const SizedBox(height: 8),
           _LoadTable(avgRm: c.avgRm),
           const SizedBox(height: 24),
@@ -53,12 +53,12 @@ class _AverageCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('PROMEDIO ESTIMADO',
+                const Text('Promedio estimado',
                     style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primary,
-                        letterSpacing: 1.5)),
+                        letterSpacing: 0.1)),
                 const SizedBox(height: 4),
                 Text('${avgRm.toStringAsFixed(1)} kg',
                     style: const TextStyle(

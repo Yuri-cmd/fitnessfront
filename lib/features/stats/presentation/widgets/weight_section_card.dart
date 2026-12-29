@@ -18,7 +18,7 @@ class WeightSectionCard extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader('HISTORIAL DE PESO'),
+          SectionHeader('Historial de peso'),
           StatsCard(
             history.isEmpty
                 ? EmptyState(Icons.scale, 'Sin registros de peso aún')

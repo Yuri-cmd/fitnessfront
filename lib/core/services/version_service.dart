@@ -105,12 +105,12 @@ class VersionService {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'NUEVA VERSIÓN',
+                      'Nueva versión',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primary,
-                        letterSpacing: 2,
+                        letterSpacing: 0.1,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -163,12 +163,12 @@ class VersionService {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'NOVEDADES',
+                          'Novedades',
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: Colors.grey.shade500,
-                            letterSpacing: 1.5,
+                            letterSpacing: 0.1,
                           ),
                         ),
                       ),
@@ -195,9 +195,9 @@ class VersionService {
                               borderRadius: BorderRadius.circular(14)),
                         ),
                         child: const Text(
-                          'ACTUALIZAR AHORA',
+                          'Actualizar ahora',
                           style: TextStyle(
-                              fontWeight: FontWeight.w900, letterSpacing: 1),
+                              fontWeight: FontWeight.w900, letterSpacing: 0.1),
                         ),
                       ),
                     ),

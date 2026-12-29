@@ -17,7 +17,7 @@ class VolumeSectionCard extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader('VOLUMEN POR MÚSCULO (30 DÍAS)'),
+          SectionHeader('Volumen por músculo (30 días)'),
           StatsCard(
             volume.isEmpty
                 ? EmptyState(Icons.bar_chart,
@@ -73,7 +73,7 @@ class _VolumeChart extends StatelessWidget {
                   muscle.length > 7 ? muscle.substring(0, 7) : muscle;
               return Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(label.toUpperCase(),
+                child: Text(label,
                     style:
                         const TextStyle(fontSize: 8, color: Colors.grey),
                     textAlign: TextAlign.center),

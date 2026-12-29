@@ -17,7 +17,7 @@ class ActivityHeatmapCard extends StatelessWidget {
       return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SectionHeader('ACTIVIDAD ESTE AÑO'),
+            SectionHeader('Actividad este año'),
             StatsCard(_HeatmapContent(activity: activity)),
           ],
         );

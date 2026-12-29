@@ -84,12 +84,12 @@ class TrainingSessionScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Get.back(result: false),
-              child: const Text('CONTINUAR'),
+              child: const Text('Continuar'),
             ),
             ElevatedButton(
               onPressed: () => Get.back(result: true),
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.alert),
-              child: const Text('SALIR', style: TextStyle(color: Colors.white)),
+              child: const Text('Salir', style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -105,11 +105,11 @@ class TrainingSessionScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  routine.name.toUpperCase(),
+                  routine.name,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: 0.5,
+                    letterSpacing: 0.1,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

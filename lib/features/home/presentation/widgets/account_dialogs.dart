@@ -160,10 +160,10 @@ void showDeleteAccountDialog(BuildContext context) {
           TextField(
             controller: confirmController,
             decoration: const InputDecoration(
-              hintText: 'ELIMINAR',
+              hintText: 'Eliminar',
               border: OutlineInputBorder(),
             ),
-            onChanged: (v) => confirmed.value = v.trim() == 'ELIMINAR',
+            onChanged: (v) => confirmed.value = v.trim() == 'Eliminar',
           ),
         ],
       ),
@@ -193,7 +193,7 @@ void showDeleteAccountDialog(BuildContext context) {
                       }
                     }
                   : null,
-              child: const Text('ELIMINAR',
+              child: const Text('Eliminar',
                   style: TextStyle(color: Colors.white)),
             )),
       ],

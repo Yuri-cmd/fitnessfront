@@ -114,7 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 28),
-              _label('NOMBRE COMPLETO'),
+              _label('Nombre completo'),
               const SizedBox(height: 8),
               TextField(
                 controller: _nameController,
@@ -124,7 +124,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     _inputDeco(hint: 'Tu nombre', icon: Icons.badge_outlined),
               ),
               const SizedBox(height: 20),
-              _label('CORREO ELECTRÓNICO'),
+              _label('Correo electrónico'),
               const SizedBox(height: 8),
               TextField(
                 controller: _emailController,
@@ -136,7 +136,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     icon: Icons.alternate_email_rounded),
               ),
               const SizedBox(height: 20),
-              _label('FECHA DE NACIMIENTO'),
+              _label('Fecha de nacimiento'),
               const SizedBox(height: 8),
               GestureDetector(
                 onTap: _pickBirthDate,
@@ -156,7 +156,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       Text(
                         _birthDate != null
                             ? '${_birthDate!.day.toString().padLeft(2, '0')}/${_birthDate!.month.toString().padLeft(2, '0')}/${_birthDate!.year}'
-                            : 'Opcional — para el saludo de cumpleaños 🎂',
+                            : 'Opcional',
                         style: TextStyle(
                           fontSize: 14,
                           color: _birthDate != null
@@ -169,7 +169,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              _label('CONTRASEÑA'),
+              _label('Contraseña'),
               const SizedBox(height: 8),
               TextField(
                 controller: _passwordController,
@@ -192,7 +192,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              _label('CONFIRMAR CONTRASEÑA'),
+              _label('Confirmar contraseña'),
               const SizedBox(height: 8),
               TextField(
                 controller: _confirmController,
@@ -217,10 +217,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 36),
               Obx(() => NeonButton(
-                    label: 'REGISTRARME',
+                    label: 'Crear mi cuenta',
                     onTap: _register,
                     isLoading: auth.isLoading.value,
-                    colors: const [AppColors.primary, Color(0xFF8BB52E)],
                   )),
               const SizedBox(height: 20),
               Row(
@@ -249,15 +248,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Widget _label(String text) => Padding(
         padding: const EdgeInsets.only(left: 2),
-        child: Text(
-          text,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            letterSpacing: 1.5,
-          ),
-        ),
+        child: Text(text, style: Theme.of(context).textTheme.titleSmall),
       );
 
   InputDecoration _inputDeco(

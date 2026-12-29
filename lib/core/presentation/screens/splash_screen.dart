@@ -63,7 +63,7 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'DOMINA TU ENTRENAMIENTO',
+                  'Entrena, come mejor y mide tu progreso',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         letterSpacing: 2.5,
                         color: Colors.black.withValues(alpha: 0.50),

@@ -58,14 +58,14 @@ class WeightMetricsScreen extends StatelessWidget {
         autofocus: true,
       ),
       actions: [
-        TextButton(onPressed: Get.back, child: const Text('CANCELAR')),
+        TextButton(onPressed: Get.back, child: const Text('Cancelar')),
         ElevatedButton(
           onPressed: () {
             final w = double.tryParse(ctrl.text);
             if (w != null) Get.find<FitnessController>().addWeight(w);
             Get.back();
           },
-          child: const Text('GUARDAR'),
+          child: const Text('Guardar'),
         ),
       ],
     ));
@@ -105,9 +105,11 @@ class _WeightGraph extends StatelessWidget {
           borderData: FlBorderData(show: false),
           lineBarsData: [
             LineChartBarData(
-              spots: c.weightLogs.asMap().entries.map((e) {
-                return FlSpot(e.key.toDouble(), e.value.weight);
-              }).toList().reversed.toList(),
+              // weightLogs viene del más reciente al más antiguo.
+              spots: [
+                for (final (i, log) in c.weightLogs.reversed.indexed)
+                  FlSpot(i.toDouble(), log.weight),
+              ],
               isCurved: true,
               color: AppColors.primary,
               barWidth: 4,

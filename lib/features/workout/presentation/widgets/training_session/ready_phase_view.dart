@@ -70,14 +70,14 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                             ),
                           if (controller.isInSuperset)
                             AppPill(
-                              label: 'SUPERSERIE',
+                              label: 'Superserie',
                               color: AppColors.supersetAccent,
                               icon: Icons.link_rounded,
                               fontSize: 11,
                             ),
                           if (isLastWorkingSet)
                             AppPill(
-                              label: '¡ÚLTIMA!',
+                              label: '¡Última!',
                               color: AppColors.warning,
                               icon: Icons.local_fire_department,
                               fontSize: 11,
@@ -147,7 +147,7 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                         isWarmup
                             ? 'APROX. $warmupNum DE $numWarmup'
                             : isLastWorkingSet
-                                ? '¡ÚLTIMA SERIE!'
+                                ? '¡Última serie!'
                                 : 'SERIE $workingNum DE $numWorking',
                         style: TextStyle(
                             fontSize: 11,
@@ -187,7 +187,7 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                                 fontSize: 10,
                                 color: AppColors.warning,
                                 fontWeight: FontWeight.bold,
-                                letterSpacing: 0.5),
+                                letterSpacing: 0.1),
                           ),
                         ),
                       const SizedBox(height: 16),
@@ -314,12 +314,12 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                               const SizedBox(width: 8),
                               Text(
                                 isWarmup
-                                    ? 'COMPLETAR APROX.'
+                                    ? 'Completar aproximación'
                                     : controller.isNextStepSupersetTransition
                                         ? 'COMPLETAR → SUPERSERIE'
                                         : isLastWorkingSet
-                                            ? 'COMPLETAR ÚLTIMA SERIE'
-                                            : 'COMPLETAR SERIE',
+                                            ? 'Completar última serie'
+                                            : 'Completar serie',
                                 style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w900),
@@ -381,7 +381,7 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('YA COMPLETADOS',
+          const Text('Ya completados',
               style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,

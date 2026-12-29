@@ -61,7 +61,7 @@ class TimelineEntry extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    formattedDate.toUpperCase(),
+                    formattedDate,
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.primary,

@@ -69,14 +69,14 @@ class BodyMeasurementsScreen extends StatelessWidget {
       content: const Text(
           '¿Estás seguro de que deseas eliminar este registro?'),
       actions: [
-        TextButton(onPressed: Get.back, child: const Text('CANCELAR')),
+        TextButton(onPressed: Get.back, child: const Text('Cancelar')),
         TextButton(
           onPressed: () {
             Get.back();
             c.remove(id);
           },
           child:
-              const Text('ELIMINAR', style: TextStyle(color: Colors.red)),
+              const Text('Eliminar', style: TextStyle(color: Colors.red)),
         ),
       ],
     ));
@@ -177,13 +177,13 @@ class _AddMeasurementDialogState extends State<_AddMeasurementDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: Get.back, child: const Text('CANCELAR')),
+        TextButton(onPressed: Get.back, child: const Text('Cancelar')),
         ElevatedButton(
           onPressed: _save,
           style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.black),
-          child: const Text('GUARDAR'),
+          child: const Text('Guardar'),
         ),
       ],
     );

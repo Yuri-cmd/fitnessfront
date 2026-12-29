@@ -49,7 +49,7 @@ class SupportScreen extends StatelessWidget {
           const SizedBox(height: 32),
 
           // FAQ
-          const _SectionHeader(title: 'PREGUNTAS FRECUENTES'),
+          const _SectionHeader(title: 'Preguntas frecuentes'),
           const SizedBox(height: 12),
           const _FaqTile(
             question: '¿Cómo creo una rutina?',
@@ -84,7 +84,7 @@ class SupportScreen extends StatelessWidget {
           const SizedBox(height: 32),
 
           // Contacto
-          const _SectionHeader(title: 'CONTACTO DIRECTO'),
+          const _SectionHeader(title: 'Contacto directo'),
           const SizedBox(height: 12),
           _ContactCard(
             icon: Icons.email_outlined,
@@ -138,7 +138,7 @@ class _SectionHeader extends StatelessWidget {
         fontSize: 11,
         fontWeight: FontWeight.bold,
         color: Colors.grey,
-        letterSpacing: 1.5,
+        letterSpacing: 0.1,
       ),
     );
   }

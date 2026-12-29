@@ -94,12 +94,12 @@ class RestingPhaseView extends GetView<TrainingSessionController> {
                   children: [
                     Text(
                       controller.isWarmupRest.value
-                          ? 'APROX.'
-                          : 'DESCANSO',
+                          ? 'Aproximación'
+                          : 'Descanso',
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
+                        letterSpacing: 0.1,
                         color: colorScheme.onSurface.withValues(alpha: 0.4),
                       ),
                     ),
@@ -122,12 +122,12 @@ class RestingPhaseView extends GetView<TrainingSessionController> {
                     if (warning) ...[
                       const SizedBox(height: 4),
                       Text(
-                        '¡PREPÁRATE!',
+                        '¡Prepárate!',
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
                           color: AppColors.warning,
-                          letterSpacing: 2,
+                          letterSpacing: 0.1,
                         ),
                       ),
                     ],
@@ -168,11 +168,11 @@ class RestingPhaseView extends GetView<TrainingSessionController> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'PRÓXIMO EJERCICIO',
+                            'Próximo ejercicio',
                             style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
-                                letterSpacing: 1,
+                                letterSpacing: 0.1,
                                 color: colorScheme.onSurface
                                     .withValues(alpha: 0.4)),
                           ),

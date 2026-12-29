@@ -126,7 +126,6 @@ class _LoginScreenState extends State<LoginScreen>
     final auth = Get.find<AuthController>();
     final size = MediaQuery.sizeOf(context);
     final padding = MediaQuery.paddingOf(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -173,35 +172,20 @@ class _LoginScreenState extends State<LoginScreen>
                               ),
                               const SizedBox(height: 24),
                               Text(
-                                'POWER STACK',
+                                'Power Stack',
                                 style: Theme.of(context)
                                     .textTheme
                                     .headlineLarge
                                     ?.copyWith(
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 4,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.5,
                                     ),
                               ),
-                              const SizedBox(height: 8),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.center,
-                                children: [
-                                  _dash(isDark),
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 10),
-                                    child: Text(
-                                      'DOMINA TU ENTRENAMIENTO',
-                                      style: TextStyle(
-                                        fontSize: 9,
-                                        letterSpacing: 2.5,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                  _dash(isDark),
-                                ],
+                              const SizedBox(height: 6),
+                              Text(
+                                'Entrena, come mejor y mide tu progreso',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium,
                               ),
                             ],
                           ),
@@ -221,7 +205,7 @@ class _LoginScreenState extends State<LoginScreen>
                             crossAxisAlignment:
                                 CrossAxisAlignment.stretch,
                             children: [
-                              _label('CORREO ELECTRÓNICO'),
+                              _label('Correo electrónico'),
                               const SizedBox(height: 8),
                               TextFormField(
                                 controller: _emailController,
@@ -246,7 +230,7 @@ class _LoginScreenState extends State<LoginScreen>
                                 },
                               ),
                               const SizedBox(height: 20),
-                              _label('CONTRASEÑA'),
+                              _label('Contraseña'),
                               const SizedBox(height: 8),
                               TextFormField(
                                 controller: _passwordController,
@@ -286,9 +270,10 @@ class _LoginScreenState extends State<LoginScreen>
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: TextButton(
-                                  onPressed: () {},
+                                  // No hay recuperación automática: Soporte ayuda a restablecerla.
+                                  onPressed: () =>
+                                      Get.to(() => const SupportScreen()),
                                   style: TextButton.styleFrom(
-                                    foregroundColor: AppColors.secondary,
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 4, vertical: 4),
                                     minimumSize: const Size(0, 36),
@@ -303,13 +288,9 @@ class _LoginScreenState extends State<LoginScreen>
                               ),
                               const SizedBox(height: 16),
                               Obx(() => NeonButton(
-                                    label: 'INGRESAR',
+                                    label: 'Ingresar',
                                     onTap: _login,
                                     isLoading: auth.isLoading.value,
-                                    colors: const [
-                                      AppColors.primary,
-                                      Color(0xFF8BB52E),
-                                    ],
                                   )),
                               Obx(() {
                                 final show = auth.isBiometricAvailable
@@ -326,24 +307,15 @@ class _LoginScreenState extends State<LoginScreen>
                                         Icons.fingerprint_rounded,
                                         size: 22),
                                     label: const Text(
-                                      'INGRESAR CON BIOMÉTRICO',
+                                      'Ingresar con Face ID o huella',
                                       style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 1.0,
-                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 15,
                                       ),
                                     ),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: AppColors.primary,
-                                      side: const BorderSide(
-                                          color: AppColors.primary,
-                                          width: 1.5),
                                       minimumSize:
-                                          const Size(double.infinity, 55),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12),
-                                      ),
+                                          const Size(double.infinity, 52),
                                     ),
                                   ),
                                 );
@@ -376,23 +348,14 @@ class _LoginScreenState extends State<LoginScreen>
                                 onPressed: () => Get.to(
                                     () => const RegisterScreen()),
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                      color: AppColors.primary,
-                                      width: 1.5),
                                   minimumSize:
-                                      const Size(double.infinity, 55),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius:
-                                        BorderRadius.circular(12),
-                                  ),
+                                      const Size(double.infinity, 52),
                                 ),
                                 child: const Text(
-                                  'CREAR CUENTA',
+                                  'Crear cuenta',
                                   style: TextStyle(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 1.2,
-                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
                                   ),
                                 ),
                               ),
@@ -441,12 +404,7 @@ class _LoginScreenState extends State<LoginScreen>
         padding: const EdgeInsets.only(left: 2),
         child: Text(
           text,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            letterSpacing: 1.5,
-          ),
+          style: Theme.of(context).textTheme.titleSmall,
         ),
       );
 
@@ -470,11 +428,4 @@ class _LoginScreenState extends State<LoginScreen>
         ),
       );
 
-  Widget _dash(bool isDark) => Container(
-        width: 28,
-        height: 1,
-        color: isDark
-            ? Colors.white24
-            : AppColors.textBody.withValues(alpha: 0.25),
-      );
 }

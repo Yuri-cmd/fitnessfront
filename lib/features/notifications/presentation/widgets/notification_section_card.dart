@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fit_tracker_app/core/theme/app_radii.dart';
-import 'package:fit_tracker_app/core/theme/app_shadows.dart';
+import 'package:fit_tracker_app/core/widgets/app_card.dart';
 
 class NotificationSectionCard extends StatelessWidget {
   final IconData icon;
@@ -20,14 +20,8 @@ class NotificationSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        boxShadow: AppShadows.card(dark: isDark),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -47,14 +41,9 @@ class NotificationSectionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 14)),
+                        style: Theme.of(context).textTheme.titleSmall),
                     Text(subtitle,
-                        style: TextStyle(
-                            fontSize: 11,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant)),
+                        style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
               ),

@@ -44,7 +44,7 @@ class ReorderSheet extends GetView<TrainingSessionController> {
                             TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     TextButton(
                       onPressed: () => Get.back(),
-                      child: const Text('LISTO',
+                      child: const Text('Listo',
                           style: TextStyle(
                               color: AppColors.primary,
                               fontWeight: FontWeight.bold)),
@@ -100,7 +100,7 @@ class ReorderSheet extends GetView<TrainingSessionController> {
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
                                       color: AppColors.supersetAccent,
-                                      letterSpacing: 0.5,
+                                      letterSpacing: 0.1,
                                     ),
                                   ),
                                 ],

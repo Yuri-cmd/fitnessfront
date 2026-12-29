@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
+import 'package:fit_tracker_app/core/theme/app_radii.dart';
+import 'package:fit_tracker_app/core/widgets/app_card.dart';
+import 'package:fit_tracker_app/core/widgets/app_pill.dart';
 import 'package:fit_tracker_app/features/workout/data/models/routine_model.dart';
 
 class RoutineCard extends StatelessWidget {
@@ -24,160 +27,165 @@ class RoutineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
     final archived = routine.isArchived;
-    final doneWeek = !archived && isDoneThisWeek;
     final doneToday = !archived && isDoneToday;
+    final doneWeek = !archived && !doneToday && isDoneThisWeek;
 
-    Color avatarBg;
-    Color avatarIconColor;
-    IconData avatarIcon;
-    if (archived) {
-      avatarBg = Colors.grey.shade200;
-      avatarIconColor = Colors.grey;
-      avatarIcon = Icons.archive_outlined;
-    } else if (doneToday) {
-      avatarBg = AppColors.primary.withValues(alpha: 0.15);
-      avatarIconColor = AppColors.primary;
-      avatarIcon = Icons.check_rounded;
-    } else if (doneWeek) {
-      avatarBg = Colors.grey.shade200;
-      avatarIconColor = Colors.grey.shade500;
-      avatarIcon = Icons.check_rounded;
-    } else {
-      avatarBg = Colors.grey.shade100;
-      avatarIconColor = Colors.grey.shade600;
-      avatarIcon = Icons.flash_on_rounded;
-    }
+    final muscles = routine.exercises
+        .map((e) => e.muscleGroup)
+        .whereType<String>()
+        .where((m) => m.isNotEmpty)
+        .toSet()
+        .take(3)
+        .join(', ');
+    final count = routine.exercises.length;
+    final subtitle = [
+      '$count ${count == 1 ? 'ejercicio' : 'ejercicios'}',
+      if (muscles.isNotEmpty) muscles,
+    ].join(' · ');
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        childrenPadding: EdgeInsets.zero,
-        leading: CircleAvatar(
-          radius: 20,
-          backgroundColor: avatarBg,
-          child: Icon(avatarIcon, size: 20, color: avatarIconColor),
-        ),
-        title: Text(
-          routine.name,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-            color: archived
-                ? Colors.grey
-                : doneWeek && !doneToday
-                    ? Colors.grey.shade500
-                    : null,
-            height: 1.2,
-          ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: Row(
-            children: [
-              Text(
-                '${routine.exercises.length} ejercicios',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: archived ? Colors.grey.shade400 : Colors.grey.shade600,
-                ),
-              ),
-              if (doneToday) ...[
-                const SizedBox(width: 6),
+    final (IconData icon, Color tone) = archived
+        ? (Icons.archive_outlined, muted)
+        : doneToday
+            ? (Icons.check_rounded, AppColors.primaryStrong)
+            : (Icons.fitness_center_rounded, theme.colorScheme.onSurface);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
+                    color: doneToday
+                        ? AppColors.primary.withValues(alpha: 0.25)
+                        : theme.colorScheme.onSurface.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(AppRadii.sm),
                   ),
-                  child: Text(
-                    '¡HECHA HOY!',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 9,
-                    ),
+                  child: Icon(icon, size: 22, color: tone),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        routine.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: archived ? muted : null,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      if (doneToday || doneWeek) ...[
+                        const SizedBox(height: 6),
+                        AppPill(
+                          label: doneToday ? 'Hecha hoy' : 'Hecha esta semana',
+                          color: doneToday ? AppColors.primaryStrong : muted,
+                          icon: Icons.check_rounded,
+                          fontSize: 11,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ] else if (doneWeek) ...[
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    'HECHA ESTA SEMANA',
-                    style: TextStyle(
-                      color: Colors.grey.shade500,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 9,
+                PopupMenuButton<String>(
+                  tooltip: 'Opciones',
+                  icon: Icon(Icons.more_horiz_rounded, color: muted),
+                  onSelected: (v) {
+                    if (v == 'edit') onEdit();
+                    if (v == 'archive') onArchive?.call();
+                    if (v == 'restore') onUnarchive?.call();
+                  },
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        leading: Icon(Icons.edit_outlined),
+                        title: Text('Editar'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
                     ),
-                  ),
+                    if (archived)
+                      const PopupMenuItem(
+                        value: 'restore',
+                        child: ListTile(
+                          leading: Icon(Icons.unarchive_outlined),
+                          title: Text('Restaurar'),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      )
+                    else if (onArchive != null)
+                      const PopupMenuItem(
+                        value: 'archive',
+                        child: ListTile(
+                          leading: Icon(Icons.archive_outlined),
+                          title: Text('Archivar'),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                  ],
                 ),
               ],
-            ],
-          ),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (archived)
-              _SmallIconButton(
-                icon: Icons.unarchive_outlined,
-                color: AppColors.primary,
-                tooltip: 'Restaurar',
-                onPressed: onUnarchive,
-              )
-            else ...[
-              _SmallIconButton(
-                icon: Icons.archive_outlined,
-                color: Colors.grey,
-                tooltip: 'Archivar',
-                onPressed: onArchive,
-              ),
-              _SmallIconButton(
-                icon: Icons.edit_outlined,
-                color: AppColors.primary,
-                tooltip: 'Editar',
-                onPressed: onEdit,
-              ),
-            ],
-            const Icon(Icons.expand_more, size: 20, color: Colors.grey),
-          ],
-        ),
-        children: [
-          const Divider(height: 1),
-          ..._buildExerciseList(),
-          if (!archived)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-              child: ElevatedButton(
-                onPressed: isDoneToday ? null : onStart,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      isDoneToday ? Colors.grey.shade100 : AppColors.primary,
-                  minimumSize: const Size(double.infinity, 46),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+            ),
+            if (!archived) ...[
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ElevatedButton.icon(
+                  onPressed: isDoneToday ? null : onStart,
+                  icon: Icon(isDoneToday
+                      ? Icons.check_rounded
+                      : Icons.play_arrow_rounded),
+                  label: Text(isDoneToday ? 'Ya entrenaste hoy' : 'Empezar'),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 46),
+                    padding: EdgeInsets.zero,
                   ),
                 ),
-                child: Text(
-                  isDoneToday ? 'YA ENTRENADO HOY' : '¡A ENTRENAR!',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+            Theme(
+              data: theme.copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: const EdgeInsets.only(right: 8),
+                childrenPadding: const EdgeInsets.only(bottom: 8),
+                dense: true,
+                shape: const Border(),
+                collapsedShape: const Border(),
+                title: Text(
+                  'Ver ejercicios',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurface,
+                  ),
                 ),
+                children: _buildExerciseList(context),
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  List<Widget> _buildExerciseList() {
+  List<Widget> _buildExerciseList(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final exercises = routine.exercises;
 
     // Compute ordinal label for each distinct superset group (in appearance order).
@@ -209,19 +217,19 @@ class RoutineCard extends StatelessWidget {
         // ── Superset block ───────────────────────────────────────────────────
         // Header row with label
         widgets.add(Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+          padding: const EdgeInsets.fromLTRB(0, 8, 14, 4),
           child: Row(
             children: [
               Icon(Icons.link_rounded,
-                  size: 11, color: Colors.purple.shade600),
+                  size: 11, color: AppColors.supersetAccent),
               const SizedBox(width: 4),
               Text(
                 ssLabel(group),
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: Colors.purple.shade600,
-                  letterSpacing: 0.5,
+                  color: AppColors.supersetAccent,
+                  letterSpacing: 0.1,
                 ),
               ),
             ],
@@ -246,12 +254,12 @@ class RoutineCard extends StatelessWidget {
                 Container(
                   width: 3,
                   margin: EdgeInsets.only(
-                    left: 14,
+                    left: 0,
                     top: 0,
                     bottom: isLast ? 4 : 0,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.purple.withValues(alpha: 0.35),
+                    color: AppColors.supersetAccent.withValues(alpha: 0.35),
                     borderRadius: isLast
                         ? const BorderRadius.vertical(
                             bottom: Radius.circular(3))
@@ -276,7 +284,7 @@ class RoutineCard extends StatelessWidget {
                           detail,
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.grey.shade600,
+                            color: muted,
                           ),
                         ),
                       ],
@@ -298,7 +306,7 @@ class RoutineCard extends StatelessWidget {
             '$warmupLabel${pivot.sets} series × ${pivot.repsDisplay} reps';
 
         widgets.add(Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          padding: const EdgeInsets.fromLTRB(0, 7, 14, 7),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -328,7 +336,7 @@ class RoutineCard extends StatelessWidget {
                       detail,
                       style: TextStyle(
                         fontSize: 11,
-                        color: Colors.grey.shade600,
+                        color: muted,
                       ),
                     ),
                   ],
@@ -341,34 +349,5 @@ class RoutineCard extends StatelessWidget {
       }
     }
     return widgets;
-  }
-}
-
-class _SmallIconButton extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  const _SmallIconButton({
-    required this.icon,
-    required this.color,
-    required this.tooltip,
-    this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Icon(icon, size: 18, color: color),
-        ),
-      ),
-    );
   }
 }

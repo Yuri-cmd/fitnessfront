@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:fit_tracker_app/core/theme/app_radii.dart';
 
-/// Contenedor único para toda la app — reemplaza las 3 recetas de
-/// sombra/borde manuales que convivían por pantalla (Card, BoxShadow ad hoc,
-/// tinte plano) por una sola receta consistente: superficie plana con borde fino.
+/// Contenedor único para toda la app: superficie plana con borde fino.
+/// Pinta el fondo con [Material] para que las listas y el efecto al tocar
+/// de su contenido se vean correctamente.
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -25,25 +25,17 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final content = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? theme.cardTheme.color ?? theme.colorScheme.surface,
+    final content = Padding(padding: padding, child: child);
+    return Material(
+      color: color ?? theme.cardTheme.color ?? theme.colorScheme.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
+        side: BorderSide(
           color: theme.colorScheme.onSurface.withValues(alpha: bordered ? 0.14 : 0.07),
         ),
       ),
-      child: child,
-    );
-
-    if (onTap == null) return content;
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(radius),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: onTap, child: content),
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }
 }

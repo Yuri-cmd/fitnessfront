@@ -98,7 +98,7 @@ class _OnboardingViewState extends State<OnboardingView>
                 child: ElevatedButton.icon(
                   onPressed: widget.onCreate,
                   icon: const Icon(Icons.add_rounded, size: 20),
-                  label: const Text('CREAR MI PRIMERA RUTINA'),
+                  label: const Text('Crear mi primera rutina'),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: RoundedRectangleBorder(

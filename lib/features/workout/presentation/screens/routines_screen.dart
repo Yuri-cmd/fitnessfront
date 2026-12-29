@@ -127,11 +127,11 @@ class _RoutinesScreenState extends State<RoutinesScreen>
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
-            child: const Text('CANCELAR'),
+            child: const Text('Cancelar'),
           ),
           ElevatedButton(
             onPressed: () => Get.back(result: true),
-            child: const Text('SÍ, REPETIR'),
+            child: const Text('Sí, repetir'),
           ),
         ],
       ));
@@ -186,7 +186,7 @@ class _RoutinesTab extends StatelessWidget {
           action: TextButton.icon(
             onPressed: c.toggleArchived,
             icon: const Icon(Icons.archive_outlined),
-            label: const Text('VER ARCHIVADAS'),
+            label: const Text('Ver archivadas'),
           ),
         );
       }
@@ -212,8 +212,8 @@ class _RoutinesTab extends StatelessWidget {
                 ? Icons.expand_less
                 : Icons.archive_outlined),
             label: Text(c.showArchived.value
-                ? 'OCULTAR ARCHIVADAS'
-                : 'VER RUTINAS ARCHIVADAS'),
+                ? 'Ocultar archivadas'
+                : 'Ver rutinas archivadas'),
             style: OutlinedButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
               side: BorderSide(
@@ -232,12 +232,12 @@ class _RoutinesTab extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
                 Text(
-                  'ARCHIVADAS',
+                  'Archivadas',
                   style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      letterSpacing: 1),
+                      letterSpacing: 0.1),
                 ),
                 const Spacer(),
                 if (c.isLoadingArchived.value)
@@ -282,13 +282,13 @@ class _RoutinesTab extends StatelessWidget {
         '"${routine.name}" se moverá a archivadas. Puedes restaurarla cuando quieras.',
       ),
       actions: [
-        TextButton(onPressed: Get.back, child: const Text('CANCELAR')),
+        TextButton(onPressed: Get.back, child: const Text('Cancelar')),
         ElevatedButton(
           onPressed: () {
             Get.back();
             c.archiveRoutine(routine.id);
           },
-          child: const Text('ARCHIVAR'),
+          child: const Text('Archivar'),
         ),
       ],
     ));
@@ -321,7 +321,7 @@ class _HistoryTab extends StatelessWidget {
                 subtitle: 'Tus entrenamientos completados aparecerán aquí',
                 action: TextButton(
                   onPressed: controller.loadWorkoutHistory,
-                  child: const Text('REINTENTAR CARGAR'),
+                  child: const Text('Reintentar'),
                 ),
               );
             }

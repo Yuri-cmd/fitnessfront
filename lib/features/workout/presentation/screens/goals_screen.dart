@@ -83,7 +83,7 @@ class GoalsScreen extends GetView<GoalsController> {
           actions: [
             TextButton(
               onPressed: () => Get.back(),
-              child: const Text('CANCELAR'),
+              child: const Text('Cancelar'),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -93,7 +93,7 @@ class GoalsScreen extends GetView<GoalsController> {
                   await controller.createGoal(selectedType, value);
                 }
               },
-              child: const Text('GUARDAR'),
+              child: const Text('Guardar'),
             ),
           ],
         ),

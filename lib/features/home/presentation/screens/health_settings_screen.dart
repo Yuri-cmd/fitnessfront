@@ -94,7 +94,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
           ),
 
           const SizedBox(height: 24),
-          const SectionLabel('DATOS QUE POWER STACK ESCRIBE EN APPLE HEALTH'),
+          const SectionLabel('Datos que Power Stack escribe en Apple Health'),
           const SizedBox(height: 10),
           const _HealthDataTile(
             icon: Icons.fitness_center_rounded,
@@ -112,7 +112,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
           ),
 
           const SizedBox(height: 20),
-          const SectionLabel('DATOS QUE POWER STACK LEE DE APPLE HEALTH'),
+          const SectionLabel('Datos que Power Stack lee de Apple Health'),
           const SizedBox(height: 10),
           const _HealthDataTile(
             icon: Icons.directions_walk_rounded,
@@ -153,7 +153,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
                     : ElevatedButton.icon(
                         onPressed: _requestPermissions,
                         icon: const Icon(Icons.health_and_safety_outlined),
-                        label: const Text('ACTIVAR INTEGRACIÓN CON SALUD'),
+                        label: const Text('Activar integración con Salud'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           minimumSize: const Size(double.infinity, 50),

@@ -209,7 +209,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? 'EDITAR RUTINA' : 'NUEVA RUTINA'),
+        title: Text(_isEditing ? 'Editar rutina' : 'Nueva rutina'),
         actions: [
           if (_isEditing)
             IconButton(
@@ -233,7 +233,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('EJERCICIOS',
+                const Text('Ejercicios',
                     style: TextStyle(fontWeight: FontWeight.bold)),
                 TextButton.icon(
                   onPressed: _openExercisePicker,
@@ -281,7 +281,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(_isEditing ? 'ACTUALIZAR RUTINA' : 'GUARDAR RUTINA'),
+                  : Text(_isEditing ? 'Guardar cambios' : 'Guardar rutina'),
             ),
           ],
         ),
@@ -323,7 +323,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionLabel('SERIES EFECTIVAS'),
+            const SectionLabel('Series efectivas'),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -355,7 +355,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
               ],
             ),
             const SizedBox(height: 20),
-            const SectionLabel('SERIES DE APROXIMACIÓN'),
+            const SectionLabel('Series de aproximación'),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -380,7 +380,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
               ],
             ),
             const SizedBox(height: 20),
-            const SectionLabel('DESCANSO ENTRE SERIES'),
+            const SectionLabel('Descanso entre series'),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -403,7 +403,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
         ),
       ),
       actions: [
-        TextButton(onPressed: Get.back, child: const Text('CANCELAR')),
+        TextButton(onPressed: Get.back, child: const Text('Cancelar')),
         ElevatedButton(
           onPressed: () {
             setState(() {
@@ -424,7 +424,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
             });
             Get.back();
           },
-          child: const Text('ACTUALIZAR'),
+          child: const Text('Actualizar'),
         ),
       ],
     )).then((_) {
@@ -442,7 +442,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
       title: const Text('¿Eliminar Rutina?'),
       content: const Text('Esta acción no se puede deshacer.'),
       actions: [
-        TextButton(onPressed: Get.back, child: const Text('CANCELAR')),
+        TextButton(onPressed: Get.back, child: const Text('Cancelar')),
         ElevatedButton(
           onPressed: () async {
             await _c.deleteRoutine(widget.routine!.id);
@@ -451,7 +451,7 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
           },
           style: ElevatedButton.styleFrom(backgroundColor: AppColors.alert),
           child:
-              const Text('ELIMINAR', style: TextStyle(color: Colors.white)),
+              const Text('Eliminar', style: TextStyle(color: Colors.white)),
         ),
       ],
     ));
