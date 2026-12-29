@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:fit_tracker_app/core/widgets/app_nav_bar.dart';
-import 'dashboard_screen.dart';
+import 'package:fit_tracker_app/features/nutrition/presentation/screens/nutrition_screen.dart';
 import 'package:fit_tracker_app/features/workout/presentation/screens/routines_screen.dart';
-import 'package:fit_tracker_app/features/metrics/presentation/screens/weight_metrics_screen.dart';
-import 'package:fit_tracker_app/features/stats/presentation/screens/stats_screen.dart';
-import 'more_screen.dart';
+import 'dashboard_screen.dart';
+import 'profile_screen.dart';
+import 'progress_screen.dart';
 
 class MainNavController extends GetxController {
+  static const home = 0;
+  static const train = 1;
+  static const nutrition = 2;
+  static const progress = 3;
+  static const profile = 4;
+
   final currentIndex = 0.obs;
 }
 
@@ -21,9 +27,9 @@ class MainScreen extends StatelessWidget {
     const screens = [
       DashboardScreen(),
       RoutinesScreen(),
-      WeightMetricsScreen(),
-      StatsScreen(),
-      MoreScreen(),
+      NutritionScreen(),
+      ProgressScreen(),
+      ProfileScreen(),
     ];
 
     return Obx(() => Scaffold(
@@ -31,11 +37,9 @@ class MainScreen extends StatelessWidget {
             index: nav.currentIndex.value,
             children: screens,
           ),
-          bottomNavigationBar: SafeArea(
-            child: AppNavBar(
-              currentIndex: nav.currentIndex.value,
-              onTap: (i) => nav.currentIndex.value = i,
-            ),
+          bottomNavigationBar: AppNavBar(
+            currentIndex: nav.currentIndex.value,
+            onTap: (i) => nav.currentIndex.value = i,
           ),
         ));
   }

@@ -11,7 +11,7 @@ class GoalsScreen extends GetView<GoalsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('MIS METAS')),
+      appBar: AppBar(title: const Text('Mis metas')),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab_goals',
         onPressed: () => _showAddGoalDialog(context),
@@ -49,7 +49,7 @@ class GoalsScreen extends GetView<GoalsController> {
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('NUEVA META'),
+          title: const Text('Nueva meta'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

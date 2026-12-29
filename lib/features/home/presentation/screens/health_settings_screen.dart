@@ -51,7 +51,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('APPLE HEALTH')),
+      appBar: AppBar(title: const Text('Apple Health')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

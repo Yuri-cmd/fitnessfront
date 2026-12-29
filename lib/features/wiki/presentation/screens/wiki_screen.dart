@@ -12,7 +12,7 @@ class WikiScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.put(WikiController());
     return Scaffold(
-      appBar: AppBar(title: const Text('WIKI DE EJERCICIOS')),
+      appBar: AppBar(title: const Text('Ejercicios')),
       body: Column(
         children: [
           Padding(

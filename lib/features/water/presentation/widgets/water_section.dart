@@ -26,12 +26,11 @@ class WaterSection extends StatelessWidget {
                       color: AppColors.secondary, size: 18),
                   const SizedBox(width: 8),
                   const Text(
-                    'HIDRATACIÓN HOY',
+                    'Agua de hoy',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 11,
+                      fontSize: 14,
                       color: AppColors.secondary,
-                      letterSpacing: 1,
                     ),
                   ),
                   const Spacer(),
@@ -78,7 +77,7 @@ class WaterSection extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Text(
-                        '✓ META',
+                        '✓ Meta',
                         style: TextStyle(
                             fontSize: 10,
                             color: AppColors.primary,
@@ -95,7 +94,7 @@ class WaterSection extends StatelessWidget {
                       onPressed:
                           c.isLoading.value ? null : c.addGlass,
                       icon: const Icon(Icons.add, size: 16),
-                      label: const Text('VASO',
+                      label: const Text('Agregar vaso',
                           style: TextStyle(
                               fontSize: 12, fontWeight: FontWeight.bold)),
                       style: FilledButton.styleFrom(

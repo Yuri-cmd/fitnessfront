@@ -29,7 +29,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Power Stack usa Face ID para que puedas ingresar de forma rápida y segura.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Power Stack necesita acceso a la cámara para actualizar tu foto de perfil.</string>
+	<string>Power Stack usa la cámara para fotografiar tus comidas y analizarlas.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Power Stack lee tu peso y actividad de Apple Health para mostrarte tu progreso fitness.</string>
 	<key>NSHealthUpdateUsageDescription</key>
@@ -37,7 +37,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Power Stack necesita permiso para guardar imágenes en tu galería.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Power Stack necesita acceso a tu galería para seleccionar una foto de perfil.</string>
+	<string>Power Stack accede a tu galería para que elijas fotos de tus comidas y analizarlas.</string>
 	<key>NSUserNotificationUsageDescription</key>
 	<string>Power Stack enviará notificaciones para recordarte tus rutinas de entrenamiento.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
@@ -70,9 +70,9 @@
 
 	<!-- Privacy usage descriptions -->
 	<key>NSCameraUsageDescription</key>
-	<string>Power Stack necesita acceso a la cámara para actualizar tu foto de perfil.</string>
+	<string>Power Stack usa la cámara para fotografiar tus comidas y analizarlas.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Power Stack necesita acceso a tu galería para seleccionar una foto de perfil.</string>
+	<string>Power Stack accede a tu galería para que elijas fotos de tus comidas y analizarlas.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Power Stack necesita permiso para guardar imágenes en tu galería.</string>
 	<key>NSUserNotificationUsageDescription</key>

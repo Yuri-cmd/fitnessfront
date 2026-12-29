@@ -99,7 +99,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => Get.back(),
           ),
-          title: const Text('CREAR CUENTA'),
+          title: const Text('Crear cuenta'),
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),

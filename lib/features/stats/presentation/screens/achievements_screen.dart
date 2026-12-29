@@ -40,7 +40,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
       final count = c.achievements.length;
       return Scaffold(
         appBar: AppBar(
-          title: const Text('MIS LOGROS'),
+          title: const Text('Mis logros'),
           actions: count > 0
               ? [
                   Padding(

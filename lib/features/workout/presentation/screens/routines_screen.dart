@@ -54,22 +54,19 @@ class _RoutinesScreenState extends State<RoutinesScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('RUTINAS'),
+        title: const Text('Entrenar'),
         actions: [
           IconButton(
             tooltip: 'Calculadora 1RM',
-            icon: const Icon(Icons.calculate_outlined, color: AppColors.primary),
+            icon: const Icon(Icons.calculate_outlined),
             onPressed: () => Get.to(() => const OneRmScreen()),
           ),
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
-          indicatorColor: AppColors.primary,
           tabs: const [
-            Tab(text: 'MIS PLANES', icon: Icon(Icons.fitness_center)),
-            Tab(text: 'HISTORIAL', icon: Icon(Icons.history)),
+            Tab(text: 'Mis rutinas'),
+            Tab(text: 'Historial'),
           ],
         ),
       ),
@@ -77,7 +74,7 @@ class _RoutinesScreenState extends State<RoutinesScreen>
         heroTag: 'fab_routines',
         onPressed: () => Get.to(() => const CreateRoutineScreen()),
         backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: const Icon(Icons.add, color: AppColors.onPrimary),
       ),
       body: Column(
         children: [

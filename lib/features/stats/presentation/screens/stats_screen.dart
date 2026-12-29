@@ -8,13 +8,16 @@ import 'package:fit_tracker_app/features/stats/presentation/widgets/personal_rec
 import 'package:fit_tracker_app/features/stats/presentation/widgets/progress_section_card.dart';
 
 class StatsScreen extends StatelessWidget {
-  const StatsScreen({super.key});
+  /// Sin barra superior cuando se muestra como pestaña de Progreso.
+  final bool embedded;
+
+  const StatsScreen({super.key, this.embedded = false});
 
   @override
   Widget build(BuildContext context) {
     final c = Get.find<StatsController>();
     return Scaffold(
-      appBar: AppBar(title: const Text('ESTADÍSTICAS')),
+      appBar: embedded ? null : AppBar(title: const Text('Estadísticas')),
       body: Obx(() {
         if (c.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -25,7 +28,7 @@ class StatsScreen extends StatelessWidget {
             physics: AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.all(20),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 WeightSectionCard(),
                 SizedBox(height: 32),

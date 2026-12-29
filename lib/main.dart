@@ -13,6 +13,7 @@ import 'features/workout/bindings/workout_binding.dart';
 import 'features/stats/bindings/stats_binding.dart';
 import 'features/water/bindings/water_binding.dart';
 import 'features/streak/bindings/streak_binding.dart';
+import 'features/nutrition/bindings/nutrition_binding.dart';
 import 'core/theme/app_theme.dart';
 import 'core/presentation/screens/splash_screen.dart';
 import 'core/services/live_activity_service.dart';
@@ -62,6 +63,7 @@ void main() async {
   StatsBinding.init();
   WaterBinding.init();
   StreakBinding.init();
+  NutritionBinding.init();
 
   runApp(const FitTrackerApp());
 }

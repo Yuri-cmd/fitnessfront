@@ -10,7 +10,7 @@ class SupportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('SOPORTE')),
+      appBar: AppBar(title: const Text('Soporte')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:fit_tracker_app/core/theme/app_radii.dart';
-import 'package:fit_tracker_app/core/theme/app_shadows.dart';
 
-/// Contenedor elevado único para toda la app — reemplaza las 3 recetas de
+/// Contenedor único para toda la app — reemplaza las 3 recetas de
 /// sombra/borde manuales que convivían por pantalla (Card, BoxShadow ad hoc,
-/// tinte plano) por una sola receta consistente.
+/// tinte plano) por una sola receta consistente: superficie plana con borde fino.
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -26,14 +25,14 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final content = Container(
       padding: padding,
       decoration: BoxDecoration(
         color: color ?? theme.cardTheme.color ?? theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: bordered ? Border.all(color: theme.dividerColor) : null,
-        boxShadow: bordered ? null : AppShadows.card(dark: isDark),
+        border: Border.all(
+          color: theme.colorScheme.onSurface.withValues(alpha: bordered ? 0.14 : 0.07),
+        ),
       ),
       child: child,
     );

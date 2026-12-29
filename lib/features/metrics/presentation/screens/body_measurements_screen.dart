@@ -8,7 +8,10 @@ import 'package:fit_tracker_app/features/metrics/presentation/controllers/measur
 import 'package:fit_tracker_app/features/metrics/presentation/widgets/measure_chip.dart';
 
 class BodyMeasurementsScreen extends StatelessWidget {
-  const BodyMeasurementsScreen({super.key});
+  /// Sin barra superior cuando se muestra como pestaña de Progreso.
+  final bool embedded;
+
+  const BodyMeasurementsScreen({super.key, this.embedded = false});
 
   static const _fields = [
     ('waist_cm', 'Cintura', Icons.straighten),
@@ -24,7 +27,7 @@ class BodyMeasurementsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Get.find<MeasurementController>();
     return Scaffold(
-      appBar: AppBar(title: const Text('MEDIDAS CORPORALES')),
+      appBar: embedded ? null : AppBar(title: const Text('Medidas corporales')),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab_measurements',
         onPressed: () => _showAddDialog(c),

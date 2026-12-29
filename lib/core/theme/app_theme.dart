@@ -36,7 +36,7 @@ class AppTheme {
       bodySmall: _inter(fontSize: 12, fontWeight: FontWeight.w400, color: body),
       labelLarge: _inter(fontSize: 14, fontWeight: FontWeight.w700, color: title, letterSpacing: 0.5),
       labelMedium: _inter(fontSize: 12, fontWeight: FontWeight.w700, color: body, letterSpacing: 0.8),
-      labelSmall: _inter(fontSize: 11, fontWeight: FontWeight.w700, color: body, letterSpacing: 1.2),
+      labelSmall: _inter(fontSize: 11, fontWeight: FontWeight.w600, color: body, letterSpacing: 0.3),
     );
   }
 
@@ -58,20 +58,22 @@ class AppTheme {
         error: AppColors.error,
       ).copyWith(onSurfaceVariant: AppColors.textMutedLight),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
         iconTheme: const IconThemeData(color: AppColors.textTitle),
         titleTextStyle: _inter(
           color: AppColors.textTitle,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 1.5,
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.3,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFEEEEEE),
+        fillColor: const Color(0xFFECEEE8),
         labelStyle: const TextStyle(color: Colors.black54),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.sm),
@@ -90,7 +92,7 @@ class AppTheme {
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.sm)),
           padding: const EdgeInsets.symmetric(vertical: 16),
-          textStyle: _inter(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2),
+          textStyle: _inter(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.2),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -104,7 +106,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.primaryStrong,
           textStyle: _inter(fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ),
@@ -135,11 +137,11 @@ class AppTheme {
         side: BorderSide.none,
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.primary,
+        labelColor: AppColors.primaryStrong,
         unselectedLabelColor: AppColors.textMutedLight,
         labelStyle: _inter(fontSize: 14, fontWeight: FontWeight.w700),
         unselectedLabelStyle: _inter(fontSize: 14, fontWeight: FontWeight.w500),
-        indicatorColor: AppColors.primary,
+        indicatorColor: AppColors.primaryStrong,
         indicatorSize: TabBarIndicatorSize.label,
       ),
       dividerColor: const Color(0xFFE0E0E0),
@@ -147,9 +149,9 @@ class AppTheme {
   }
 
   static ThemeData get darkTheme {
-    const darkBackground = Color(0xFF121212);
-    const darkSurface = Color(0xFF1E1E1E);
-    const darkCard = Color(0xFF242424);
+    const darkBackground = Color(0xFF0F100E);
+    const darkSurface = Color(0xFF181A16);
+    const darkCard = Color(0xFF1B1D18);
     const darkInput = Color(0xFF2A2A2A);
 
     final textTheme = _textTheme(ThemeData.dark().textTheme, Colors.white, AppColors.textMutedDark);
@@ -179,15 +181,17 @@ class AppTheme {
         onSurfaceVariant: AppColors.textMutedDark,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: darkSurface,
+        backgroundColor: darkBackground,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
         iconTheme: const IconThemeData(color: Colors.white),
         titleTextStyle: _inter(
           color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 1.5,
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.3,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -212,7 +216,7 @@ class AppTheme {
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.sm)),
           padding: const EdgeInsets.symmetric(vertical: 16),
-          textStyle: _inter(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2),
+          textStyle: _inter(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.2),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(

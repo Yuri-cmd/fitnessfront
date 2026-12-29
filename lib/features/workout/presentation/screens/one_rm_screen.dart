@@ -12,7 +12,7 @@ class OneRmScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     Get.put(OneRmController());
     return Scaffold(
-      appBar: AppBar(title: const Text('CALCULADORA 1RM')),
+      appBar: AppBar(title: const Text('Calculadora 1RM')),
       body: GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: SingleChildScrollView(

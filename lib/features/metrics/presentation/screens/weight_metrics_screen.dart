@@ -8,40 +8,35 @@ import 'package:fit_tracker_app/features/metrics/presentation/controllers/fitnes
 import 'package:fit_tracker_app/features/metrics/presentation/widgets/bmi_summary_card.dart';
 
 class WeightMetricsScreen extends StatelessWidget {
-  const WeightMetricsScreen({super.key});
+  /// Sin barra superior cuando se muestra como pestaña de Progreso.
+  final bool embedded;
+
+  const WeightMetricsScreen({super.key, this.embedded = false});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('CONTROL DE PESO'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_note, color: AppColors.primary),
-            onPressed: () => _showUpdateDialog(context),
-          ),
-        ],
-      ),
+      appBar: embedded ? null : AppBar(title: const Text('Control de peso')),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab_weight',
         onPressed: () => _showAddWeightDialog(context),
         backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: const Icon(Icons.add, color: AppColors.onPrimary),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: const [
             BmiSummaryCard(),
             SizedBox(height: 32),
-            Text('PROGRESO HISTÓRICO',
+            Text('Progreso histórico',
                 style:
                     TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 16),
             _WeightGraph(),
             SizedBox(height: 32),
-            Text('TODOS LOS REGISTROS',
+            Text('Todos los registros',
                 style:
                     TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             SizedBox(height: 8),
@@ -55,7 +50,7 @@ class WeightMetricsScreen extends StatelessWidget {
   void _showAddWeightDialog(BuildContext context) {
     final ctrl = TextEditingController();
     Get.dialog(AlertDialog(
-      title: const Text('NUEVO REGISTRO'),
+      title: const Text('Nuevo registro'),
       content: TextField(
         controller: ctrl,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -68,47 +63,6 @@ class WeightMetricsScreen extends StatelessWidget {
           onPressed: () {
             final w = double.tryParse(ctrl.text);
             if (w != null) Get.find<FitnessController>().addWeight(w);
-            Get.back();
-          },
-          child: const Text('GUARDAR'),
-        ),
-      ],
-    ));
-  }
-
-  void _showUpdateDialog(BuildContext context) {
-    final c = Get.find<FitnessController>();
-    final heightCtrl =
-        TextEditingController(text: c.height.value?.toString());
-    final weightCtrl =
-        TextEditingController(text: c.weight.value?.toString());
-    Get.dialog(AlertDialog(
-      title: const Text('ACTUALIZAR DATOS'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: heightCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Talla (cm)'),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: weightCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Peso Inicial (kg)'),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: Get.back, child: const Text('CANCELAR')),
-        ElevatedButton(
-          onPressed: () {
-            final h = double.tryParse(heightCtrl.text);
-            final w = double.tryParse(weightCtrl.text);
-            if (h != null && w != null) {
-              c.updateProfileMetrics(h, w);
-            }
             Get.back();
           },
           child: const Text('GUARDAR'),

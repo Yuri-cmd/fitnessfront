@@ -29,7 +29,7 @@ class NotificationSettingsScreen extends StatelessWidget {
     final c = Get.find<NotificationSettingsController>();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('NOTIFICACIONES'),
+        title: const Text('Notificaciones'),
         actions: [
           Obx(() => c.isSaving.value
               ? const Padding(

@@ -7,7 +7,7 @@ class PrivacyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('POLÍTICA DE PRIVACIDAD')),
+      appBar: AppBar(title: const Text('Privacidad')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -36,6 +36,10 @@ class PrivacyScreen extends StatelessWidget {
               'Mejorar el rendimiento y experiencia de la aplicación.',
             ],
             footer: 'No vendemos ni compartimos tu información con terceros para fines comerciales.',
+          ),
+          _buildSection(
+            'Nutrición con inteligencia artificial',
+            'Si aceptas usar el asistente, enviamos a Google (servicio Gemini) las fotos y textos de tus comidas, tus preguntas, tu objetivo, metas diarias, restricciones alimentarias y registros recientes, solo para generar la respuesta. No enviamos tu nombre ni tu correo. Las fotos se guardan en nuestro servidor hasta que borres la comida o elimines tu cuenta.',
           ),
           _buildSection(
             '3. Almacenamiento y seguridad',
@@ -69,7 +73,7 @@ class PrivacyScreen extends StatelessWidget {
               'Internet: para sincronizar tus datos con el servidor.',
               'Notificaciones: para recordatorios de entrenamiento e hidratación (opcional).',
             ],
-            footer: 'No accedemos a tu cámara, micrófono, contactos ni ubicación.',
+            footer: 'La cámara y la galería solo se usan cuando eliges una foto de comida. No accedemos a tu micrófono, contactos ni ubicación.',
           ),
           _buildSection(
             '7. Menores de edad',
@@ -250,7 +254,7 @@ class PrivacyScreen extends StatelessWidget {
           ),
           SizedBox(height: 4),
           Text(
-            'privacidad@magusemail.com',
+            'contacto@mdcm-solutions.com',
             style: TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.w600,
