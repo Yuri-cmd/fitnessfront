@@ -4,6 +4,7 @@ import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:fit_tracker_app/core/widgets/neon_button.dart';
 import 'package:fit_tracker_app/core/widgets/app_icon_badge.dart';
 import 'package:fit_tracker_app/features/auth/presentation/controllers/auth_controller.dart';
+import 'forgot_password_screen.dart';
 import 'privacy_screen.dart';
 import 'register_screen.dart';
 import 'support_screen.dart';
@@ -270,9 +271,9 @@ class _LoginScreenState extends State<LoginScreen>
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: TextButton(
-                                  // No hay recuperación automática: Soporte ayuda a restablecerla.
-                                  onPressed: () =>
-                                      Get.to(() => const SupportScreen()),
+                                  onPressed: () => Get.to(() =>
+                                      ForgotPasswordScreen(
+                                          email: _emailController.text.trim())),
                                   style: TextButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 4, vertical: 4),

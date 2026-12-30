@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide Response;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fit_tracker_app/core/constants/app_constants.dart';
 import 'package:fit_tracker_app/core/services/auth_events.dart';
@@ -104,16 +104,10 @@ class AuthController extends GetxController {
       final response = await _authService.register(payload);
       final code = response.statusCode ?? 0;
       if (code >= 200 && code < 300) {
-        final auth = AuthResponse.fromJson(response.data as Map<String, dynamic>);
-        final token = auth.token;
-        final loadedName = auth.name;
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(AppConstants.authTokenKey, token);
-        await prefs.setString(AppConstants.userNameKey, loadedName);
         // Cuenta nueva: el recorrido se muestra aunque otra persona ya lo viera en este teléfono.
+        final prefs = await SharedPreferences.getInstance();
         await prefs.remove(AppConstants.tourSeenKey);
-        userName.value = properName(loadedName);
-        isAuthenticated.value = true;
+        await _startSession(response);
         isLoading.value = false;
         return true;
       }
@@ -141,16 +135,7 @@ class AuthController extends GetxController {
     try {
       final response = await _authService.login(email, password);
       if (response.statusCode == 200) {
-        final auth = AuthResponse.fromJson(response.data as Map<String, dynamic>);
-        final token = auth.token;
-        final loadedName = auth.name;
-        debugPrint('🔑 AUTH TOKEN: ${token.isNotEmpty ? "[set]" : "[empty]"}');
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(AppConstants.authTokenKey, token);
-        await prefs.setString(AppConstants.userNameKey, loadedName);
-        userName.value = properName(loadedName);
-        isBiometricAvailable.value = await _biometricService.isAvailable();
-        isAuthenticated.value = true;
+        await _startSession(response);
         isLoading.value = false;
         return true;
       }
@@ -159,6 +144,53 @@ class AuthController extends GetxController {
     }
     isLoading.value = false;
     return false;
+  }
+
+  /// Guarda la sesión que abre el servidor al entrar, registrarse o recuperar la contraseña.
+  Future<void> _startSession(Response response) async {
+    final session = AuthResponse.fromJson(response.data as Map<String, dynamic>);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(AppConstants.authTokenKey, session.token);
+    await prefs.setString(AppConstants.userNameKey, session.name);
+    userName.value = properName(session.name);
+    isBiometricAvailable.value = await _biometricService.isAvailable();
+    isAuthenticated.value = true;
+  }
+
+  /// Pide por correo el código para crear una contraseña nueva.
+  /// null = enviado; si no, qué pasó.
+  Future<String?> sendPasswordCode(String email) =>
+      _recover(() => _authService.sendPasswordCode(email));
+
+  /// Cambia la contraseña con el código del correo e inicia sesión.
+  /// null = listo; si no, qué pasó.
+  Future<String?> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) =>
+      _recover(() async => _startSession(await _authService.resetPassword(
+          email: email, code: code, password: password)));
+
+  Future<String?> _recover(Future<void> Function() request) async {
+    isLoading.value = true;
+    try {
+      await request();
+      return null;
+    } on DioException catch (e) {
+      // En estos casos el servidor explica en español qué pasó y qué hacer.
+      final data = e.response?.data;
+      if (const [422, 429, 503].contains(e.response?.statusCode) && data is Map) {
+        final message = data['message'];
+        if (message is String) return message;
+      }
+      return 'No pudimos conectar. Revisa tu internet e intenta de nuevo.';
+    } catch (e) {
+      debugPrint('Recover error: $e');
+      return 'Error inesperado. Intenta de nuevo.';
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> logout() async {

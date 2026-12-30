@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
+import 'package:fit_tracker_app/core/widgets/app_card.dart';
 
 class SupportScreen extends StatelessWidget {
   const SupportScreen({super.key});
@@ -9,6 +11,7 @@ class SupportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final styles = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Soporte')),
       body: ListView(
@@ -35,22 +38,27 @@ class SupportScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             '¿En qué podemos ayudarte?',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+            style: styles.headlineSmall,
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Estamos aquí para resolver cualquier duda o problema.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey, fontSize: 13),
+            style: styles.bodyMedium,
           ),
           const SizedBox(height: 32),
 
           // FAQ
           const _SectionHeader(title: 'Preguntas frecuentes'),
           const SizedBox(height: 12),
+          const _FaqTile(
+            question: '¿Cómo recupero mi contraseña?',
+            answer:
+                'En la pantalla de ingreso toca «¿Olvidaste tu contraseña?» y escribe tu correo. Te enviamos un código de 6 dígitos para crear una nueva. Si no llega, mira en spam o escríbenos.',
+          ),
           const _FaqTile(
             question: '¿Cómo creo una rutina?',
             answer:
@@ -84,7 +92,7 @@ class SupportScreen extends StatelessWidget {
           const _FaqTile(
             question: '¿Cómo elimino mi cuenta?',
             answer:
-                'Escríbenos al correo de soporte indicando tu solicitud y eliminaremos tus datos en un plazo de 5 días hábiles.',
+                'En Perfil → Eliminar cuenta. Se borran tu cuenta y todos tus datos, y no se puede deshacer. Si no puedes entrar, escríbenos y lo hacemos por ti en un plazo de 5 días hábiles.',
           ),
           const SizedBox(height: 32),
 
@@ -119,9 +127,12 @@ class SupportScreen extends StatelessWidget {
 
           // Versión
           Center(
-            child: Text(
-              'Power Stack v1.0.0',
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade400),
+            child: FutureBuilder(
+              future: PackageInfo.fromPlatform(),
+              builder: (_, info) => Text(
+                info.hasData ? 'Power Stack ${info.data!.version}' : 'Power Stack',
+                style: styles.bodySmall,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -136,17 +147,8 @@ class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.title});
 
   @override
-  Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.bold,
-        color: Colors.grey,
-        letterSpacing: 0.1,
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      Text(title, style: Theme.of(context).textTheme.titleMedium);
 }
 
 class _FaqTile extends StatelessWidget {
@@ -156,37 +158,21 @@ class _FaqTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        childrenPadding:
-            const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        collapsedShape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        leading: const Icon(Icons.help_outline, color: AppColors.primary, size: 20),
-        title: Text(
-          question,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+    final styles = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          shape: const Border(),
+          collapsedShape: const Border(),
+          leading: Icon(Icons.help_outline, color: AppColors.brandText(context), size: 20),
+          title: Text(question, style: styles.titleSmall),
+          children: [Text(answer, style: styles.bodyMedium?.copyWith(height: 1.5))],
         ),
-        children: [
-          Text(
-            answer,
-            style: const TextStyle(color: Colors.grey, fontSize: 13, height: 1.5),
-          ),
-        ],
       ),
     );
   }
@@ -207,50 +193,33 @@ class _ContactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final styles = Theme.of(context).textTheme;
+    return AppCard(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: AppColors.primary, size: 20),
+            child: Icon(icon, color: AppColors.brandText(context), size: 20),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: styles.bodySmall),
+                const SizedBox(height: 2),
+                Text(value, style: styles.titleSmall),
+              ],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label,
-                      style: const TextStyle(
-                          fontSize: 11, color: Colors.grey)),
-                  const SizedBox(height: 2),
-                  Text(value,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 14)),
-                ],
-              ),
-            ),
-            if (onTap != null)
-              const Icon(Icons.copy, size: 16, color: Colors.grey),
-          ],
-        ),
+          ),
+          if (onTap != null)
+            Icon(Icons.copy, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ],
       ),
     );
   }

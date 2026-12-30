@@ -154,7 +154,7 @@ void showDeleteAccountDialog(BuildContext context) {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Esta acción es irreversible. Escribe ELIMINAR para confirmar:',
+            'Esta acción es irreversible. Escribe «Eliminar» para confirmar:',
           ),
           const SizedBox(height: 12),
           TextField(
@@ -163,7 +163,7 @@ void showDeleteAccountDialog(BuildContext context) {
               hintText: 'Eliminar',
               border: OutlineInputBorder(),
             ),
-            onChanged: (v) => confirmed.value = v.trim() == 'Eliminar',
+            onChanged: (v) => confirmed.value = v.trim().toLowerCase() == 'eliminar',
           ),
         ],
       ),

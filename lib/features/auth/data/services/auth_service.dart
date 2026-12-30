@@ -17,6 +17,24 @@ class AuthService {
     return await _dio.post('/register', data: data);
   }
 
+  /// Pide un código por correo para crear una contraseña nueva.
+  Future<Response> sendPasswordCode(String email) async {
+    return await _dio.post('/password/code', data: {'email': email});
+  }
+
+  /// Cambia la contraseña con ese código. Responde igual que [login].
+  Future<Response> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) async {
+    return await _dio.post('/password/reset', data: {
+      'email': email,
+      'code': code,
+      'password': password,
+    });
+  }
+
   Future<Response> getProfile() async {
     return await _dio.get('/profile');
   }
