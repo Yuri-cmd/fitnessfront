@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 class WeightHistory {
   final double weight;
   final DateTime createdAt;
@@ -102,42 +104,51 @@ class RoutineProgressPoint {
       );
 }
 
-class AchievementPivot {
-  final DateTime? earnedAt;
-
-  const AchievementPivot({this.earnedAt});
-
-  factory AchievementPivot.fromJson(Map<String, dynamic> json) =>
-      AchievementPivot(
-        earnedAt: json['earned_at'] != null
-            ? DateTime.tryParse(json['earned_at'].toString())
-            : null,
-      );
-}
-
 class Achievement {
-  final int? id;
   final String? icon;
   final String name;
   final String? description;
-  final AchievementPivot? pivot;
+  final String? type;
+  final num threshold;
+
+  /// Cuánto lleva hacia él. Solo tiene sentido mientras le falta.
+  final num progress;
+
+  /// Null si todavía le falta.
+  final DateTime? earnedAt;
 
   const Achievement({
-    this.id,
     this.icon,
     required this.name,
     this.description,
-    this.pivot,
+    this.type,
+    required this.threshold,
+    this.progress = 0,
+    this.earnedAt,
   });
 
   factory Achievement.fromJson(Map<String, dynamic> json) => Achievement(
-        id: json['id'] as int?,
         icon: json['icon']?.toString(),
         name: json['name']?.toString() ?? '',
         description: json['description']?.toString(),
-        pivot: json['pivot'] != null
-            ? AchievementPivot.fromJson(
-                json['pivot'] as Map<String, dynamic>)
-            : null,
+        type: json['type'] as String?,
+        threshold: json['threshold'] as num,
+        progress: json['progress'] as num? ?? 0,
+        earnedAt: DateTime.tryParse(json['earned_at'] as String? ?? '')?.toLocal(),
       );
+
+  /// El avance en palabras, o null si la app no conoce ese tipo de logro.
+  String? get progressLabel {
+    // Hacia abajo, para no decir «10 000 de 10 000» cuando faltan unos gramos.
+    String n(num v) =>
+        NumberFormat('#,##0', 'en_US').format(v.floor()).replaceAll(',', '\u00A0');
+    final done = '${n(progress)} de ${n(threshold)}';
+    return switch (type) {
+      'routine_count' => '$done ${threshold == 1 ? 'entrenamiento' : 'entrenamientos'}',
+      'streak' => 'Racha actual: $done días',
+      'water_daily' => 'Hoy: $done\u00A0ml',
+      'session_volume' => 'Tu récord: $done\u00A0kg',
+      _ => null,
+    };
+  }
 }

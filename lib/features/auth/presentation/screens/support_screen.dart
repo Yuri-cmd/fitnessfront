@@ -5,7 +5,7 @@ import 'package:fit_tracker_app/core/theme/app_colors.dart';
 class SupportScreen extends StatelessWidget {
   const SupportScreen({super.key});
 
-  static const _email = 'soporte@powerstack.app';
+  static const _email = 'contacto@mdcm-solutions.com';
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +74,7 @@ class SupportScreen extends StatelessWidget {
           const _FaqTile(
             question: '¿Qué son los logros?',
             answer:
-                'Los logros se otorgan automáticamente al cumplir metas como completar tu primera rutina, mantener una racha de entrenamiento, alcanzar tu meta diaria de agua o levantar 10\u00A0000\u00A0kg en un entrenamiento (el peso por las repeticiones de todas tus series).',
+                'Los logros se otorgan automáticamente al cumplir metas como completar tu primera rutina, mantener una racha de entrenamiento, alcanzar tu meta diaria de agua o levantar 10\u00A0000\u00A0kg en un entrenamiento (el peso por las repeticiones de todas tus series). En Perfil → Logros ves los que te faltan y cuánto llevas.',
           ),
           const _FaqTile(
             question: '¿Puedo usar la app sin conexión?',

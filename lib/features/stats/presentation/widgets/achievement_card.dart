@@ -3,6 +3,7 @@ import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:fit_tracker_app/features/stats/data/models/stats_models.dart';
 import 'package:fit_tracker_app/features/stats/presentation/controllers/stats_controller.dart';
 
+/// Dorada si ya lo consiguió; si le falta, apagada y con su avance.
 class AchievementCard extends StatelessWidget {
   final Achievement achievement;
 
@@ -10,19 +11,25 @@ class AchievementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final earnedAt = achievement.pivot?.earnedAt;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final earnedAt = achievement.earnedAt;
+    final earned = earnedAt != null;
+    final accent = earned ? AppColors.gold : scheme.onSurface;
+    final progress = achievement.progressLabel;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.gold.withValues(alpha: 0.3)),
+        border: Border.all(color: accent.withValues(alpha: earned ? 0.3 : 0.07)),
         boxShadow: [
-          BoxShadow(
-            color: AppColors.gold.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
+          if (earned)
+            BoxShadow(
+              color: AppColors.gold.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
         ],
       ),
       child: Row(
@@ -30,13 +37,15 @@ class AchievementCard extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.gold.withValues(alpha: 0.1),
+              color: accent.withValues(alpha: earned ? 0.1 : 0.05),
               shape: BoxShape.circle,
               border: Border.all(
-                  color: AppColors.gold.withValues(alpha: 0.35), width: 1.5),
+                  color: accent.withValues(alpha: earned ? 0.35 : 0.08), width: 1.5),
             ),
-            child: Center(
+            child: Opacity(
+              opacity: earned ? 1 : 0.45,
               child: Text(
                 StatsController.resolveIcon(achievement.icon),
                 style: const TextStyle(fontSize: 30),
@@ -50,41 +59,58 @@ class AchievementCard extends StatelessWidget {
               children: [
                 Text(
                   achievement.name,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 15),
+                  style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
                 ),
                 if (achievement.description != null) ...[
                   const SizedBox(height: 3),
                   Text(
                     achievement.description!,
-                    style: TextStyle(
-                        fontSize: 12,
-                        color:
-                            Theme.of(context).colorScheme.onSurfaceVariant),
+                    style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
                   ),
                 ],
-                if (earnedAt != null) ...[
+                if (earned) ...[
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       const Icon(Icons.calendar_today_rounded,
                           size: 11, color: AppColors.gold),
                       const SizedBox(width: 4),
-                      Text(
-                        StatsController.formatDate(earnedAt.toIso8601String()),
-                        style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.gold,
-                            fontWeight: FontWeight.w600),
+                      Flexible(
+                        child: Text(
+                          StatsController.formatDate(earnedAt.toIso8601String()),
+                          style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.gold,
+                              fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
+                  ),
+                ] else if (progress != null) ...[
+                  const SizedBox(height: 10),
+                  LinearProgressIndicator(
+                    value: (achievement.progress / achievement.threshold).clamp(0.0, 1.0).toDouble(),
+                    minHeight: 6,
+                    borderRadius: BorderRadius.circular(6),
+                    color: AppColors.primary,
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.14),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    progress,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onSurface,
+                    ),
                   ),
                 ],
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          const Icon(Icons.verified_rounded, color: AppColors.gold, size: 22),
+          if (earned) ...[
+            const SizedBox(width: 8),
+            const Icon(Icons.verified_rounded, color: AppColors.gold, size: 22),
+          ],
         ],
       ),
     );

@@ -11,7 +11,10 @@ class StatsController extends GetxController {
   final volumeByMuscle = <VolumeByMuscle>[].obs;
   final activityHeatmap = <ActivityDay>[].obs;
   final personalRecords = <PersonalRecord>[].obs;
-  final achievements = <Achievement>[].obs;
+
+  /// Null mientras cargan.
+  final achievements = Rxn<List<Achievement>>();
+  final achievementsFailed = false.obs;
   final isLoading = false.obs;
 
   // Progress tracking
@@ -78,14 +81,16 @@ class StatsController extends GetxController {
   }
 
   Future<void> loadAchievements() async {
+    achievements.value = null;
+    achievementsFailed.value = false;
     try {
       final r = await _statsService.getAchievements();
-      if (r.statusCode == 200) {
-        achievements.value = (r.data as List<dynamic>)
-            .map((e) => Achievement.fromJson(e as Map<String, dynamic>))
-            .toList();
-      }
-    } catch (_) {}
+      achievements.value = (r.data as List<dynamic>)
+          .map((e) => Achievement.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      achievementsFailed.value = true;
+    }
   }
 
   Future<void> _load<T>(
@@ -114,6 +119,7 @@ class StatsController extends GetxController {
       'fa-swimmer': '🏊', 'fa-walking': '🚶', 'fa-weight': '⚖️',
       'fa-apple-alt': '🍎', 'fa-bed': '🛏️', 'fa-brain': '🧠',
       'fa-chart-line': '📈', 'fa-calendar-check': '📅',
+      'fa-droplet': '💧', 'fa-shield': '🛡️',
     };
     for (final e in map.entries) {
       if (raw.contains(e.key)) return e.value;
