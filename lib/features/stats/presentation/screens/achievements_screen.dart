@@ -48,8 +48,8 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                     child: Center(
                       child: Text(
                         '$count ${count == 1 ? 'logro' : 'logros'}',
-                        style: const TextStyle(
-                            color: AppColors.primary,
+                        style: TextStyle(
+                            color: AppColors.brandText(context),
                             fontWeight: FontWeight.bold,
                             fontSize: 13),
                       ),

@@ -326,13 +326,13 @@ class _TrainingDaysSection extends StatelessWidget {
                 ),
             ],
           ),
-          if (days.isEmpty) ...[
-            const SizedBox(height: 12),
-            Text(
-              'Si no eliges ninguno, tu racha aguanta hasta 2 días seguidos sin entrenar.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
+          const SizedBox(height: 12),
+          Text(
+            days.isEmpty
+                ? 'Si no eliges ninguno, tu racha aguanta hasta 2 días seguidos sin entrenar.'
+                : 'Si te saltas uno, recupéralo antes del siguiente y mantienes tu racha.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
       ),
     );

@@ -57,8 +57,6 @@ class AchievementCard extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     achievement.description!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontSize: 12,
                         color:

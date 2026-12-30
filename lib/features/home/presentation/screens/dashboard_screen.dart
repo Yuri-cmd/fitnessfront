@@ -20,6 +20,7 @@ import 'package:fit_tracker_app/features/nutrition/presentation/widgets/macro_su
 import 'package:fit_tracker_app/features/report/report_controller.dart';
 import 'package:fit_tracker_app/features/report/report_screen.dart';
 import 'package:fit_tracker_app/features/streak/presentation/controllers/streak_controller.dart';
+import 'package:fit_tracker_app/features/streak/presentation/widgets/recover_workout_hint.dart';
 import 'package:fit_tracker_app/features/streak/presentation/widgets/streak_pills.dart';
 import 'package:fit_tracker_app/features/tour/app_tour.dart';
 import 'package:fit_tracker_app/features/water/presentation/controllers/water_controller.dart';
@@ -292,6 +293,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 );
               }),
             ),
+            const RecoverWorkoutHint(),
             const SizedBox(height: 14),
             ElevatedButton.icon(
               onPressed: () => _goTo(MainNavController.train),

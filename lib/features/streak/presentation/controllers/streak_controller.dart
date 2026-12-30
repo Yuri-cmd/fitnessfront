@@ -17,6 +17,9 @@ class StreakController extends GetxController {
   /// Días en que toca entrenar (1 = lunes). Vacío si el usuario no los eligió.
   final trainingDays = <int>[].obs;
 
+  /// Último día para recuperar el entrenamiento que se saltó. Null si no le falta ninguno.
+  final recoverUntil = Rxn<DateTime>();
+
   /// Último día entrenado (AAAA-MM-DD).
   String? _lastWorkout;
 
@@ -45,6 +48,8 @@ class StreakController extends GetxController {
         bestWaterStreak.value = (data['best_water_streak'] as num).toInt();
         trainingDays.assignAll((data['training_days'] as List<dynamic>).cast<int>());
         _lastWorkout = data['last_workout_date'] as String?;
+        final until = data['recover_until'] as String?;
+        recoverUntil.value = until == null ? null : DateTime.parse(until);
       }
     } catch (e, st) {
       debugPrint('StreakController.load error: $e\n$st');

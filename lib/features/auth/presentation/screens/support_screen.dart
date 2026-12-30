@@ -69,12 +69,12 @@ class SupportScreen extends StatelessWidget {
           const _FaqTile(
             question: '¿Cómo funciona la racha?',
             answer:
-                'Suma un día cada vez que entrenas. Los días de descanso no la rompen: vuelve a cero solo si te saltas un día que te tocaba entrenar. Elige tus días en Perfil → Notificaciones; si no eliges ninguno, aguanta hasta 2 días seguidos sin entrenar.',
+                'Suma un día cada vez que entrenas y los días de descanso no la rompen. Si te saltas un entrenamiento, puedes recuperarlo en un día de descanso antes del siguiente; si no, vuelve a cero. Elige tus días en Perfil → Notificaciones; si no eliges ninguno, aguanta hasta 2 días seguidos sin entrenar.',
           ),
           const _FaqTile(
             question: '¿Qué son los logros?',
             answer:
-                'Los logros se otorgan automáticamente al cumplir metas como completar tu primera rutina, mantener una racha de entrenamiento o alcanzar tu meta diaria de agua.',
+                'Los logros se otorgan automáticamente al cumplir metas como completar tu primera rutina, mantener una racha de entrenamiento, alcanzar tu meta diaria de agua o levantar 10\u00A0000\u00A0kg en un entrenamiento (el peso por las repeticiones de todas tus series).',
           ),
           const _FaqTile(
             question: '¿Puedo usar la app sin conexión?',
