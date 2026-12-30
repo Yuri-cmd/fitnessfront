@@ -8,6 +8,7 @@ import 'package:fit_tracker_app/core/widgets/empty_state_view.dart';
 import 'package:fit_tracker_app/features/notifications/presentation/controllers/notification_settings_controller.dart';
 import 'package:fit_tracker_app/features/notifications/presentation/widgets/notification_section_card.dart';
 import 'package:fit_tracker_app/features/notifications/presentation/widgets/time_pill.dart';
+import 'package:fit_tracker_app/features/streak/presentation/controllers/streak_controller.dart';
 
 Future<void> _pickTime(
   BuildContext ctx,
@@ -84,6 +85,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
     final ok = await c.save();
+    if (ok) Get.find<StreakController>().load(); // Los días de entrenamiento pueden cambiarla.
     messenger.showSnackBar(SnackBar(
       content: Text(ok ? 'Tus avisos quedaron guardados.' : 'No se pudo guardar. Inténtalo de nuevo.'),
     ));
@@ -138,13 +140,18 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           padding: const EdgeInsets.all(20),
           children: [
             if (!_allowed) ...[const _PermissionCard(), const SizedBox(height: 20)],
-            _WorkoutSection(
+            _TrainingDaysSection(days: trainingDays, onToggled: c.toggleTrainingDay),
+            const SizedBox(height: 20),
+            _MotivationSection(
+              icon: Icons.fitness_center_rounded,
+              color: AppColors.primary,
+              title: 'Recordatorio de entrenamiento',
+              subtitle: 'Solo si ese día te toca y aún no entrenaste',
+              switchLabel: 'Activar recordatorio',
               enabled: workoutEnabled,
               time: workoutTime,
               onEnabledChanged: c.setWorkoutEnabled,
               onTimePicked: c.setWorkoutTime,
-              days: trainingDays,
-              onDayToggled: c.toggleTrainingDay,
             ),
             const SizedBox(height: 20),
             _MotivationSection(
@@ -290,56 +297,22 @@ class _PermissionCard extends StatelessWidget {
   }
 }
 
-class _WorkoutSection extends StatelessWidget {
-  final bool enabled;
-  final TimeOfDay time;
-  final void Function(bool) onEnabledChanged;
-  final void Function(TimeOfDay) onTimePicked;
+class _TrainingDaysSection extends StatelessWidget {
   final Set<int> days;
-  final void Function(int) onDayToggled;
+  final void Function(int) onToggled;
 
-  const _WorkoutSection({
-    required this.enabled,
-    required this.time,
-    required this.onEnabledChanged,
-    required this.onTimePicked,
-    required this.days,
-    required this.onDayToggled,
-  });
+  const _TrainingDaysSection({required this.days, required this.onToggled});
 
   @override
   Widget build(BuildContext context) {
     return NotificationSectionCard(
-      icon: Icons.fitness_center_rounded,
+      icon: Icons.calendar_month_rounded,
       color: AppColors.primary,
-      title: 'Recordatorio de entrenamiento',
-      subtitle: 'Te notificamos si no has entrenado a la hora elegida',
-      child: Column(children: [
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Activar recordatorio'),
-          value: enabled,
-          activeThumbColor: AppColors.primary,
-          onChanged: onEnabledChanged,
-        ),
-        if (enabled) ...[
-          const Divider(height: 1),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Hora del recordatorio'),
-            trailing: TimePill(
-                label: NotificationSettingsController.formatTime(time),
-                color: AppColors.primary),
-            onTap: () => _pickTime(context, time, onTimePicked),
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              days.isEmpty ? 'Días de entrenamiento: todos' : 'Días de entrenamiento',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ),
-          const SizedBox(height: 10),
+      title: 'Tus días de entrenamiento',
+      subtitle: 'Los demás son de descanso y no rompen tu racha',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -349,12 +322,19 @@ class _WorkoutSection extends StatelessWidget {
                 _DayButton(
                   name: name,
                   selected: days.contains(i + 1),
-                  onTap: () => onDayToggled(i + 1),
+                  onTap: () => onToggled(i + 1),
                 ),
             ],
           ),
+          if (days.isEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Si no eliges ninguno, tu racha aguanta hasta 2 días seguidos sin entrenar.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }

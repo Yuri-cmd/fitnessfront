@@ -4,21 +4,42 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:fit_tracker_app/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:fit_tracker_app/features/streak/presentation/controllers/streak_controller.dart';
+import 'package:fit_tracker_app/features/workout/domain/week_activity.dart';
+import 'package:fit_tracker_app/features/workout/presentation/controllers/workout_controller.dart';
 import 'package:fit_tracker_app/features/workout/presentation/widgets/streak/capture_colors.dart';
 import 'package:fit_tracker_app/features/workout/presentation/widgets/streak/app_badge.dart';
 import 'package:fit_tracker_app/features/workout/presentation/widgets/streak/streak_ring.dart';
 import 'package:fit_tracker_app/features/workout/presentation/widgets/streak/week_activity_card.dart';
 import 'package:fit_tracker_app/features/workout/presentation/widgets/streak/streak_bottom_actions.dart';
 
+/// Celebra el entrenamiento recién terminado, sin esperar a que se guarde.
+void showStreakCelebration() {
+  final streak = Get.find<StreakController>();
+  final planned = streak.trainingDays.length;
+  Get.to(() => StreakCelebrationScreen(
+        streak: streak.afterWorkout,
+        trainedDaysThisWeek:
+            trainedDaysThisWeek(Get.find<WorkoutController>().workoutLogs, DateTime.now()),
+        weeklyGoal: planned == 0 ? null : planned,
+        userName: Get.find<AuthController>().userName.value,
+      ));
+}
+
 class StreakCelebrationScreen extends StatefulWidget {
   final int streak;
   final List<bool> trainedDaysThisWeek;
+
+  /// Días que toca entrenar por semana. `null` si el usuario no los eligió.
+  final int? weeklyGoal;
   final String userName;
 
   const StreakCelebrationScreen({
     super.key,
     required this.streak,
     required this.trainedDaysThisWeek,
+    this.weeklyGoal,
     required this.userName,
   });
 
@@ -119,7 +140,7 @@ class _StreakCelebrationScreenState extends State<StreakCelebrationScreen>
     final day = '${dayName[0].toUpperCase()}${dayName.substring(1)}';
     final s = widget.streak;
     return '💪 ¡Completé mi entrenamiento de hoy!\n'
-        '🔥 $s día${s == 1 ? '' : 's'} de racha consecutiv${s == 1 ? 'o' : 'os'}\n'
+        '🔥 $s ${s == 1 ? 'día' : 'días'} de racha\n'
         '📅 $day\n\nEntrenando con Power Stack 🏋️';
   }
 
@@ -141,37 +162,52 @@ class _StreakCelebrationScreenState extends State<StreakCelebrationScreen>
             child: Column(
               children: [
                 Expanded(
-                  child: RepaintBoundary(
-                    key: _captureKey,
-                    child: Container(
-                      color: colors.bg,
-                      child: Column(
-                        children: [
-                          const SizedBox(height: 20),
-                          const AppBadge(),
-                          const Spacer(),
-                          StreakRing(
-                            ringProgress: _ringProgress,
-                            countAnim: _countAnim,
-                            ringValue: ringValue,
-                            nextMilestone: _nextMilestone,
-                            streak: widget.streak,
-                            colors: colors,
+                  // En teléfonos bajos o con letra grande se desplaza en vez de cortarse.
+                  child: LayoutBuilder(
+                    builder: (_, box) => SingleChildScrollView(
+                      child: RepaintBoundary(
+                        key: _captureKey,
+                        child: Container(
+                          color: colors.bg,
+                          constraints: BoxConstraints(minHeight: box.maxHeight),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(top: 20, bottom: 16),
+                                child: AppBadge(),
+                              ),
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  StreakRing(
+                                    ringProgress: _ringProgress,
+                                    countAnim: _countAnim,
+                                    ringValue: ringValue,
+                                    nextMilestone: _nextMilestone,
+                                    streak: widget.streak,
+                                    colors: colors,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text('de racha',
+                                      style: TextStyle(
+                                          fontSize: 18,
+                                          color: colors.sub,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.5)),
+                                ],
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 16, bottom: 24),
+                                child: WeekActivityCard(
+                                  trainedDays: widget.trainedDaysThisWeek,
+                                  goal: widget.weeklyGoal,
+                                  colors: colors,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 8),
-                          Text('de racha',
-                              style: TextStyle(
-                                  fontSize: 18,
-                                  color: colors.sub,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.5)),
-                          const Spacer(),
-                          WeekActivityCard(
-                            trainedDays: widget.trainedDaysThisWeek,
-                            colors: colors,
-                          ),
-                          const SizedBox(height: 24),
-                        ],
+                        ),
                       ),
                     ),
                   ),

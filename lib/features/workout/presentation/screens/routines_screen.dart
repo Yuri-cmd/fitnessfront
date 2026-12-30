@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:fit_tracker_app/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:fit_tracker_app/features/workout/data/models/routine_model.dart';
 import 'package:fit_tracker_app/features/workout/presentation/controllers/workout_controller.dart';
 import 'package:fit_tracker_app/features/workout/presentation/widgets/common/workout_empty_state.dart';
@@ -151,15 +150,7 @@ class _RoutinesScreenState extends State<RoutinesScreen>
       final sets = List<Map<String, dynamic>>.from(result['sets'] as List);
       final startTime = result['startTime'] as DateTime?;
 
-      final streakData = _c.computeStreakData(routineId: routine.id);
-      final userName = Get.find<AuthController>().userName.value;
-
-      Get.to(() => StreakCelebrationScreen(
-            streak: streakData.streak,
-            trainedDaysThisWeek: streakData.trainedDays,
-            userName: userName,
-          ));
-
+      showStreakCelebration();
       unawaited(_c.completeRoutine(routine.id, sets, startTime));
     }
   }

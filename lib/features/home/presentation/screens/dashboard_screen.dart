@@ -99,13 +99,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (result is Map && mounted) {
       final sets = List<Map<String, dynamic>>.from(result['sets'] as List);
       final startTime = result['startTime'] as DateTime?;
-      final streakData = wc.computeStreakData(routineId: routine.id);
-      final userName = Get.find<AuthController>().userName.value;
-      Get.to(() => StreakCelebrationScreen(
-            streak: streakData.streak,
-            trainedDaysThisWeek: streakData.trainedDays,
-            userName: userName,
-          ));
+      showStreakCelebration();
       unawaited(wc.completeRoutine(routine.id, sets, startTime));
     }
   }
@@ -287,7 +281,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ? AppColors.primary
                           : theme.colorScheme.onSurface.withValues(alpha: 0.06),
                       border: i + 1 == today
-                          ? Border.all(color: AppColors.primaryStrong, width: 2)
+                          ? Border.all(color: AppColors.brandText(context), width: 2)
                           : null,
                     ),
                     child: done

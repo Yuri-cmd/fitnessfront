@@ -4,7 +4,6 @@ import 'package:fit_tracker_app/features/workout/data/models/routine_model.dart'
 import 'package:fit_tracker_app/features/workout/data/models/training_models.dart';
 import 'package:fit_tracker_app/features/workout/data/models/workout_log_model.dart';
 import 'package:fit_tracker_app/features/workout/data/services/workout_service.dart';
-import 'package:fit_tracker_app/features/workout/domain/streak_calculator.dart';
 import 'package:fit_tracker_app/core/services/health_service.dart';
 import 'package:fit_tracker_app/core/services/app_flags.dart';
 import 'package:fit_tracker_app/features/auth/presentation/controllers/auth_controller.dart';
@@ -345,16 +344,6 @@ class WorkoutController extends GetxController {
     } catch (e) {
       debugPrint('completeRoutine reload failed: $e');
     }
-  }
-
-  ({int streak, List<bool> trainedDays}) computeStreakData(
-      {required int routineId}) {
-    return calculateStreak(
-      logs: List<WorkoutLog>.from(workoutLogs),
-      routineCount: routines.length,
-      now: DateTime.now(),
-      insertRoutineId: routineId,
-    );
   }
 
   bool isDoneToday(Routine routine) {

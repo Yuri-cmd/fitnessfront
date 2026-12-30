@@ -5,19 +5,24 @@ import 'capture_colors.dart';
 
 class WeekActivityCard extends StatelessWidget {
   final List<bool> trainedDays;
+
+  /// Días que toca entrenar por semana. `null` si el usuario no los eligió.
+  final int? goal;
   final CaptureColors colors;
 
   const WeekActivityCard({
     super.key,
     required this.trainedDays,
+    this.goal,
     required this.colors,
   });
 
   static const _labels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-  int get _trainedCount => trainedDays.where((d) => d).length;
 
   @override
   Widget build(BuildContext context) {
+    final trained = trainedDays.where((d) => d).length;
+    final missing = (goal ?? 0) - trained;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Container(
@@ -70,19 +75,19 @@ class WeekActivityCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('$_trainedCount / 7',
+                Text(missing > 0 ? '$trained / $goal' : '$trained',
                     style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primary)),
                 const SizedBox(width: 6),
-                Text('días esta semana',
+                Text(trained == 1 && missing <= 0 ? 'día esta semana' : 'días esta semana',
                     style: TextStyle(fontSize: 13, color: colors.sub)),
               ],
             ),
-            if (_trainedCount < 7) ...[
+            if (goal != null) ...[
               const SizedBox(height: 6),
-              Text('${7 - _trainedCount} más para semana perfecta 🏆',
+              Text(missing > 0 ? '$missing más para completar tu semana 🏆' : '¡Semana completa! 🏆',
                   style: TextStyle(fontSize: 11, color: colors.muted)),
             ],
           ],

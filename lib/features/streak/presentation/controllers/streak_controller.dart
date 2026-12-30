@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:fit_tracker_app/features/streak/data/services/streak_service.dart';
 
 class StreakController extends GetxController {
@@ -12,6 +13,18 @@ class StreakController extends GetxController {
   final bestWorkoutStreak = 0.obs;
   final bestWaterStreak = 0.obs;
   final isLoading = false.obs;
+
+  /// Días en que toca entrenar (1 = lunes). Vacío si el usuario no los eligió.
+  final trainingDays = <int>[].obs;
+
+  /// Último día entrenado (AAAA-MM-DD).
+  String? _lastWorkout;
+
+  /// Racha al terminar un entrenamiento ahora: cada día suma una sola vez.
+  int get afterWorkout {
+    final trainedToday = _lastWorkout == DateFormat('yyyy-MM-dd').format(DateTime.now());
+    return trainedToday ? workoutStreak.value : workoutStreak.value + 1;
+  }
 
   @override
   void onInit() {
@@ -30,6 +43,8 @@ class StreakController extends GetxController {
         bestWorkoutStreak.value =
             (data['best_workout_streak'] as num).toInt();
         bestWaterStreak.value = (data['best_water_streak'] as num).toInt();
+        trainingDays.assignAll((data['training_days'] as List<dynamic>).cast<int>());
+        _lastWorkout = data['last_workout_date'] as String?;
       }
     } catch (e, st) {
       debugPrint('StreakController.load error: $e\n$st');

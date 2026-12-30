@@ -54,22 +54,27 @@ class SupportScreen extends StatelessWidget {
           const _FaqTile(
             question: '¿Cómo creo una rutina?',
             answer:
-                'Ve a RUTINAS desde el menú principal, toca el botón + y elige los ejercicios que deseas incluir junto con sus series y repeticiones.',
+                'Ve a Entrenar, toca el botón + y elige los ejercicios que deseas incluir junto con sus series y repeticiones.',
           ),
           const _FaqTile(
             question: '¿Cómo registro mi peso corporal?',
             answer:
-                'Desde el dashboard toca el módulo PESO y luego el botón para agregar un nuevo registro. Se guardará con la fecha actual.',
+                'Ve a Progreso → Peso y toca el botón +. Se guardará con la fecha actual.',
           ),
           const _FaqTile(
             question: '¿Cómo funciona el registro de agua?',
             answer:
-                'En la pantalla principal verás la sección HIDRATACIÓN HOY. Toca los botones +200ml, +350ml o +500ml para registrar tu consumo. La meta diaria es 2,000 ml.',
+                'En Inicio, toca «Agregar vaso» en la tarjeta «Agua de hoy». Puedes cambiar tu meta diaria en Perfil → Notificaciones.',
+          ),
+          const _FaqTile(
+            question: '¿Cómo funciona la racha?',
+            answer:
+                'Suma un día cada vez que entrenas. Los días de descanso no la rompen: vuelve a cero solo si te saltas un día que te tocaba entrenar. Elige tus días en Perfil → Notificaciones; si no eliges ninguno, aguanta hasta 2 días seguidos sin entrenar.',
           ),
           const _FaqTile(
             question: '¿Qué son los logros?',
             answer:
-                'Los logros se otorgan automáticamente al cumplir metas como completar tu primera rutina, mantener una racha de días consecutivos, o alcanzar tu meta diaria de agua.',
+                'Los logros se otorgan automáticamente al cumplir metas como completar tu primera rutina, mantener una racha de entrenamiento o alcanzar tu meta diaria de agua.',
           ),
           const _FaqTile(
             question: '¿Puedo usar la app sin conexión?',
