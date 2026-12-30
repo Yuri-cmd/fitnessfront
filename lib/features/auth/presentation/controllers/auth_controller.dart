@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fit_tracker_app/core/constants/app_constants.dart';
 import 'package:fit_tracker_app/core/services/auth_events.dart';
 import 'package:fit_tracker_app/core/services/notification_service.dart';
+import 'package:fit_tracker_app/core/utils/proper_name.dart';
 import 'package:fit_tracker_app/features/auth/data/models/auth_response.dart';
 import 'package:fit_tracker_app/features/auth/data/services/auth_service.dart';
 import 'package:fit_tracker_app/features/auth/data/services/biometric_service.dart';
@@ -62,7 +63,7 @@ class AuthController extends GetxController {
     isBiometricEnabled.value =
         prefs.getBool(AppConstants.biometricEnabledKey) ?? false;
     isBiometricAvailable.value = await _biometricService.isAvailable();
-    if (name != null) userName.value = name;
+    if (name != null) userName.value = properName(name);
     final hasBiometric =
         isBiometricEnabled.value && isBiometricAvailable.value;
     isAuthenticated.value = token != null && !hasBiometric;
@@ -111,7 +112,7 @@ class AuthController extends GetxController {
         await prefs.setString(AppConstants.userNameKey, loadedName);
         // Cuenta nueva: el recorrido se muestra aunque otra persona ya lo viera en este teléfono.
         await prefs.remove(AppConstants.tourSeenKey);
-        userName.value = loadedName;
+        userName.value = properName(loadedName);
         isAuthenticated.value = true;
         isLoading.value = false;
         return true;
@@ -147,7 +148,7 @@ class AuthController extends GetxController {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(AppConstants.authTokenKey, token);
         await prefs.setString(AppConstants.userNameKey, loadedName);
-        userName.value = loadedName;
+        userName.value = properName(loadedName);
         isBiometricAvailable.value = await _biometricService.isAvailable();
         isAuthenticated.value = true;
         isLoading.value = false;
