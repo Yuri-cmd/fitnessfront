@@ -104,12 +104,12 @@ class VersionService {
                           color: AppColors.primary, size: 36),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'Nueva versión',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: AppColors.brandText(context),
                         letterSpacing: 0.1,
                       ),
                     ),
@@ -153,10 +153,10 @@ class VersionService {
                         ),
                       ),
                     if (!force)
-                      const Text(
+                      Text(
                         'Hay una nueva versión disponible con mejoras y novedades.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
                       ),
                     if (notes.isNotEmpty) ...[
                       const SizedBox(height: 12),
@@ -167,7 +167,7 @@ class VersionService {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: Colors.grey.shade500,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             letterSpacing: 0.1,
                           ),
                         ),
@@ -205,9 +205,9 @@ class VersionService {
                       const SizedBox(height: 8),
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text(
+                        child: Text(
                           'Ahora no',
-                          style: TextStyle(color: Colors.grey),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ),
                     ],

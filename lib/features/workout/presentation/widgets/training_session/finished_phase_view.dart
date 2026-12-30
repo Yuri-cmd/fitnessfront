@@ -50,12 +50,12 @@ class FinishedPhaseView extends GetView<TrainingSessionController> {
                         size: 42, color: AppColors.primary),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     '¡Entrenamiento completado!',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: AppColors.brandText(context),
                       letterSpacing: 0.1,
                     ),
                   ),
@@ -183,10 +183,10 @@ class FinishedPhaseView extends GetView<TrainingSessionController> {
                               ),
                               child: Text(
                                 '${maxW.toStringAsFixed(1)} kg',
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12,
-                                    color: AppColors.secondary),
+                                    color: AppColors.accentText(context, AppColors.secondary)),
                               ),
                             ),
                         ],

@@ -62,9 +62,9 @@ class TimelineEntry extends StatelessWidget {
                 children: [
                   Text(
                     formattedDate,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.primary,
+                      color: AppColors.brandText(context),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -84,8 +84,8 @@ class TimelineEntry extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         formattedTime,
-                        style: const TextStyle(
-                          color: Colors.grey,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 13,
                         ),
                       ),

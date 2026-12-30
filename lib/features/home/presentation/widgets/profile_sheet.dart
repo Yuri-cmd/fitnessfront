@@ -138,7 +138,9 @@ class _ProfileSheetState extends State<_ProfileSheet> {
                       ),
                       child: Text('Guardar',
                           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.bold, fontSize: 13)),
+                              color: AppColors.onPrimary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13)),
                     ),
                 ],
               ),

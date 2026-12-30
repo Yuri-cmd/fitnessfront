@@ -230,9 +230,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           color: scheme.onSurfaceVariant, fontSize: 13)),
                   GestureDetector(
                     onTap: () => Get.back(),
-                    child: const Text('Inicia sesión',
+                    child: Text('Inicia sesión',
                         style: TextStyle(
-                            color: AppColors.primary,
+                            color: AppColors.brandText(context),
                             fontWeight: FontWeight.bold,
                             fontSize: 13)),
                   ),

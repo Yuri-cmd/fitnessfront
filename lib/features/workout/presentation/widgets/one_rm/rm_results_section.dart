@@ -53,18 +53,18 @@ class _AverageCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Promedio estimado',
+                Text('Promedio estimado',
                     style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: AppColors.brandText(context),
                         letterSpacing: 0.1)),
                 const SizedBox(height: 4),
                 Text('${avgRm.toStringAsFixed(1)} kg',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w900,
-                        color: AppColors.primary)),
+                        color: AppColors.brandText(context))),
               ],
             ),
           ],
@@ -99,9 +99,9 @@ class _FormulaCard extends StatelessWidget {
                             style: const TextStyle(
                                 fontWeight: FontWeight.w600))),
                     Text('${e.value.value.toStringAsFixed(1)} kg',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            color: AppColors.brandText(context),
                             fontSize: 15)),
                   ],
                 ),
@@ -189,7 +189,7 @@ class _TableRow extends StatelessWidget {
           Expanded(
               child: Text('${weight.toStringAsFixed(1)} kg',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold))),
+                  style: TextStyle(color: AppColors.brandText(context), fontWeight: FontWeight.bold))),
           Expanded(
               child: Text('~$reps reps',
                   textAlign: TextAlign.end,

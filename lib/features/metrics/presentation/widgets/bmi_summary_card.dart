@@ -55,7 +55,7 @@ class _MetricItem extends StatelessWidget {
           Text(value,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Theme.of(context).brightness == Brightness.dark
-                      ? AppColors.primary
+                      ? AppColors.brandText(context)
                       : AppColors.primaryStrong)),
         ],
       );

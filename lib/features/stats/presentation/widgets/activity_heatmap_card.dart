@@ -79,8 +79,8 @@ class _HeatmapContent extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            const Text('Menos ',
-                style: TextStyle(fontSize: 10, color: Colors.grey)),
+            Text('Menos ',
+                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
             Container(
                 width: 10,
                 height: 10,
@@ -96,8 +96,8 @@ class _HeatmapContent extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(2))),
-            const Text(' Más',
-                style: TextStyle(fontSize: 10, color: Colors.grey)),
+            Text(' Más',
+                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ],
         ),
       ],

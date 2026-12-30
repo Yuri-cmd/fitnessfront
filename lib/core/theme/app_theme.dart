@@ -31,7 +31,8 @@ class AppTheme {
       titleLarge: _inter(fontSize: 20, fontWeight: FontWeight.w700, color: title, letterSpacing: 0.2),
       titleMedium: _inter(fontSize: 16, fontWeight: FontWeight.w700, color: title, letterSpacing: 0.1),
       titleSmall: _inter(fontSize: 14, fontWeight: FontWeight.w600, color: title),
-      bodyLarge: _inter(fontSize: 16, fontWeight: FontWeight.w400, color: body),
+      // También es lo que se escribe en los campos: debe distinguirse del texto de ejemplo.
+      bodyLarge: _inter(fontSize: 16, fontWeight: FontWeight.w400, color: title),
       bodyMedium: _inter(fontSize: 14, fontWeight: FontWeight.w400, color: body),
       bodySmall: _inter(fontSize: 12, fontWeight: FontWeight.w400, color: body),
       labelLarge: _inter(fontSize: 14, fontWeight: FontWeight.w700, color: title, letterSpacing: 0.5),

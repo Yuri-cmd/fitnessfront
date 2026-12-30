@@ -44,9 +44,9 @@ class ReorderSheet extends GetView<TrainingSessionController> {
                             TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     TextButton(
                       onPressed: () => Get.back(),
-                      child: const Text('Listo',
+                      child: Text('Listo',
                           style: TextStyle(
-                              color: AppColors.primary,
+                              color: AppColors.brandText(context),
                               fontWeight: FontWeight.bold)),
                     ),
                   ],
@@ -94,10 +94,10 @@ class ReorderSheet extends GetView<TrainingSessionController> {
                                   const SizedBox(width: 4),
                                   Text(
                                     'SS $ssOrdinal',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.supersetAccent,
+                                      color: AppColors.accentText(context, AppColors.supersetAccent),
                                       letterSpacing: 0.1,
                                     ),
                                   ),
@@ -143,16 +143,16 @@ class ReorderSheet extends GetView<TrainingSessionController> {
                                               size: 14,
                                               color: Colors.white)
                                           : Text('${i + 1}',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.bold,
-                                                  color: AppColors.primary)),
+                                                  color: AppColors.brandText(context))),
                                     ),
                                     title: Text(ex.name,
                                         style: TextStyle(
                                             fontWeight: FontWeight.w600,
                                             color:
-                                                locked ? Colors.grey : null)),
+                                                locked ? Theme.of(context).colorScheme.onSurfaceVariant : null)),
                                     subtitle: Text(
                                       '${ex.pivot!.sets} series × ${ex.pivot!.reps} reps',
                                       style: const TextStyle(fontSize: 11),

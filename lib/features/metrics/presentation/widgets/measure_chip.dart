@@ -48,8 +48,8 @@ class MeasureChip extends StatelessWidget {
               Text(value.toStringAsFixed(1),
                   style: const TextStyle(
                       fontWeight: FontWeight.bold, fontSize: 16)),
-              const Text(' cm',
-                  style: TextStyle(fontSize: 10, color: Colors.grey)),
+              Text(' cm',
+                  style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               if (diffText != null) ...[
                 const SizedBox(width: 4),
                 Text(diffText,

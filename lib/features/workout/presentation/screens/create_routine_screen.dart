@@ -118,11 +118,11 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: Text(
                 'Asignar a una superserie',
-                style: TextStyle(color: Colors.grey, fontSize: 12),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
               ),
             ),
             const SizedBox(height: 12),
@@ -394,8 +394,8 @@ class _CreateRoutineScreenState extends State<CreateRoutineScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Text('seg',
-                    style: TextStyle(color: Colors.grey, fontSize: 13)),
+                Text('seg',
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13)),
               ],
             ),
           ],
@@ -502,8 +502,8 @@ class _EmptyExercises extends StatelessWidget {
           Icon(Icons.fitness_center,
               size: 48, color: Colors.grey.withValues(alpha: 0.3)),
           const SizedBox(height: 16),
-          const Text('Aún no has añadido ejercicios',
-              style: TextStyle(color: Colors.grey)),
+          Text('Aún no has añadido ejercicios',
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ],
       ),
     );
@@ -566,7 +566,7 @@ class _ExerciseTile extends StatelessWidget {
                   ),
                   Text(subtitle,
                       style: TextStyle(
-                          fontSize: 12, color: Colors.grey.shade600)),
+                          fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 4),
                   // Superset chip
                   GestureDetector(
@@ -591,10 +591,10 @@ class _ExerciseTile extends StatelessWidget {
                                 const SizedBox(width: 4),
                                 Text(
                                   supersetLabel!,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primary,
+                                    color: AppColors.brandText(context),
                                   ),
                                 ),
                                 const SizedBox(width: 4),
@@ -613,7 +613,7 @@ class _ExerciseTile extends StatelessWidget {
                                 'Añadir a superserie',
                                 style: TextStyle(
                                     fontSize: 10,
-                                    color: Colors.grey.shade400),
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant),
                               ),
                             ],
                           ),

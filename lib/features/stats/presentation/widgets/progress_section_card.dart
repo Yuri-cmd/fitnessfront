@@ -131,7 +131,9 @@ class _TabButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: selected ? Colors.white : Colors.grey,
+              color: selected
+                  ? AppColors.onPrimary
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -228,7 +230,7 @@ class _DropdownSelector<T> extends StatelessWidget {
       child: DropdownButton<T>(
         isExpanded: true,
         underline: const SizedBox(),
-        hint: Text(hint, style: const TextStyle(color: Colors.grey, fontSize: 14)),
+        hint: Text(hint, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14)),
         value: selected,
         items: items.map((item) {
           return DropdownMenuItem<T>(
@@ -242,7 +244,7 @@ class _DropdownSelector<T> extends StatelessWidget {
                     overflow: TextOverflow.ellipsis),
                 if (subtitle(item).isNotEmpty)
                   Text(subtitle(item),
-                      style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                      style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ],
             ),
           );
@@ -284,7 +286,7 @@ class _ExerciseProgressChart extends StatelessWidget {
 
     return Column(
       children: [
-        SizedBox(height: 180, child: _buildChart(spots, minY, maxY, data, AppColors.primary)),
+        SizedBox(height: 180, child: _buildChart(context, spots, minY, maxY, data, AppColors.primary)),
         const SizedBox(height: 12),
         _SummaryRow(items: [
           _SummaryItem('Mejor peso', '${best.toStringAsFixed(1)} kg', Icons.emoji_events),
@@ -328,7 +330,7 @@ class _RoutineProgressChart extends StatelessWidget {
 
     return Column(
       children: [
-        SizedBox(height: 180, child: _buildChart(spots, minY, maxY, data, Colors.deepPurple)),
+        SizedBox(height: 180, child: _buildChart(context, spots, minY, maxY, data, Colors.deepPurple)),
         const SizedBox(height: 12),
         _SummaryRow(items: [
           _SummaryItem(
@@ -350,6 +352,7 @@ class _RoutineProgressChart extends StatelessWidget {
 }
 
 Widget _buildChart(
+  BuildContext context,
   List<FlSpot> spots,
   double minY,
   double maxY,
@@ -395,7 +398,7 @@ Widget _buildChart(
                 ? '${(v / 1000).toStringAsFixed(1)}k'
                 : v.toStringAsFixed(0);
             return Text(label,
-                style: const TextStyle(fontSize: 10, color: Colors.grey));
+                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant));
           },
         ),
       ),
@@ -415,7 +418,7 @@ Widget _buildChart(
               final raw = (dataItems[idx] as dynamic).date as String;
               final d = DateTime.parse(raw);
               return Text(DateFormat('dd/MM').format(d),
-                  style: const TextStyle(fontSize: 9, color: Colors.grey));
+                  style: TextStyle(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant));
             } catch (_) {
               return const SizedBox();
             }
@@ -456,7 +459,7 @@ class _SummaryRow extends StatelessWidget {
                       fontSize: 14,
                       color: color)),
               Text(item.label,
-                  style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                  style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ],
           ),
         );

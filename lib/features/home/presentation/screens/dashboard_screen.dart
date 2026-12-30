@@ -121,8 +121,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Get.back();
             auth.setBiometricEnabled(true);
           },
-          child: const Text('Activar',
-              style: TextStyle(color: AppColors.primary)),
+          child: Text('Activar',
+              style: TextStyle(color: AppColors.brandText(context))),
         ),
       ],
     ));

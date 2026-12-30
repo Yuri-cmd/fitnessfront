@@ -75,7 +75,7 @@ class _VolumeChart extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(label,
                     style:
-                        const TextStyle(fontSize: 8, color: Colors.grey),
+                        TextStyle(fontSize: 8, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     textAlign: TextAlign.center),
               );
             },

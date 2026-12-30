@@ -229,8 +229,8 @@ class _MeasurementCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(date,
-                      style: const TextStyle(
-                          color: AppColors.primary,
+                      style: TextStyle(
+                          color: AppColors.brandText(context),
                           fontWeight: FontWeight.bold,
                           fontSize: 12)),
                 ),

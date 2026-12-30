@@ -101,7 +101,7 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                           padding: const EdgeInsets.only(top: 3),
                           child: Text(ex.muscleGroup!,
                               style: TextStyle(
-                                  color: Colors.grey.shade500, fontSize: 12)),
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
                         ),
                       const SizedBox(height: 10),
                       Wrap(
@@ -175,10 +175,10 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: isWarmup
-                                ? AppColors.warning
+                                ? AppColors.accentText(context, AppColors.warning)
                                 : isLastWorkingSet
-                                    ? AppColors.warning
-                                    : Colors.grey),
+                                    ? AppColors.accentText(context, AppColors.warning)
+                                    : Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                       const SizedBox(height: 16),
                       // Reps display
@@ -195,9 +195,9 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                                 fontSize: 64, fontWeight: FontWeight.w900),
                           ),
                           const SizedBox(width: 8),
-                          const Text('reps',
+                          Text('reps',
                               style: TextStyle(
-                                  fontSize: 20, color: Colors.grey)),
+                                  fontSize: 20, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                         ],
                       ),
                       if (isWarmup)
@@ -205,9 +205,9 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             'Peso liviano, sin llegar al fallo',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 10,
-                                color: AppColors.warning,
+                                color: AppColors.accentText(context, AppColors.warning),
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 0.1),
                           ),
@@ -258,13 +258,13 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                                   .surfaceContainerLowest,
                             ),
                           ),
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.only(right: 16),
                             child: Text('kg',
                                 style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.grey)),
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
                           ),
                         ],
                       ),
@@ -361,7 +361,9 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                             icon: const Icon(Icons.skip_next, size: 14),
                             label: const Text('Saltar'),
                             style: TextButton.styleFrom(
-                                foregroundColor: Colors.grey),
+                                foregroundColor: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -388,11 +390,11 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Ya completados',
+          Text('Ya completados',
               style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: Colors.grey)),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
           const SizedBox(height: 10),
           ...List.generate(controller.exercises.length, (i) {
             if (!controller.sets[i].every((s) => s['done'] == true)) {
@@ -422,10 +424,10 @@ class ReadyPhaseView extends GetView<TrainingSessionController> {
                   if (maxW != null)
                     Text(
                       '${maxW.toStringAsFixed(1)} kg máx',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.secondary),
+                          color: AppColors.accentText(context, AppColors.secondary)),
                     ),
                 ],
               ),

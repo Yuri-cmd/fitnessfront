@@ -130,10 +130,10 @@ class TrainingSessionScreen extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             c.formatTime(c.elapsed.value),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                              color: AppColors.brandText(context),
                             ),
                           ),
                         ],
@@ -180,7 +180,7 @@ class TrainingSessionScreen extends StatelessWidget {
               Text(
                 '${c.exDoneCount} / ${c.exercises.length} ejercicios',
                 style:
-                    const TextStyle(fontSize: 11, color: AppColors.primary),
+                    TextStyle(fontSize: 11, color: AppColors.brandText(context)),
               ),
             ],
           ),

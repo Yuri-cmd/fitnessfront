@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:fit_tracker_app/core/theme/app_radii.dart';
 
 /// Pill con tinte alpha — consolida las reimplementaciones sueltas de este
@@ -36,7 +37,7 @@ class AppPill extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              color: color,
+              color: AppColors.accentText(context, color),
               fontWeight: FontWeight.w700,
               fontSize: fontSize,
             ),

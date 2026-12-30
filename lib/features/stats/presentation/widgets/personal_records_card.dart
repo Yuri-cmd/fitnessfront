@@ -78,15 +78,15 @@ class _PrRow extends StatelessWidget {
                 if (record.muscleGroup != null)
                   Text(record.muscleGroup!,
                       style:
-                          const TextStyle(fontSize: 10, color: Colors.grey)),
+                          TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ],
             ),
           ),
           Text(
             '${record.maxWeight.toStringAsFixed(1)} kg',
-            style: const TextStyle(
+            style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: AppColors.primary,
+                color: AppColors.brandText(context),
                 fontSize: 15),
           ),
         ],

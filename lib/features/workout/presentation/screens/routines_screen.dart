@@ -401,7 +401,7 @@ class _ActiveSessionBanner extends StatelessWidget {
                   size: 18, color: Colors.black87),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -409,11 +409,11 @@ class _ActiveSessionBanner extends StatelessWidget {
                       style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 13,
-                          color: AppColors.primary)),
+                          color: AppColors.brandText(context))),
                   Text('Toca para continuar tu entrenamiento',
                       style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.primary)),
+                          color: AppColors.brandText(context))),
                 ],
               ),
             ),

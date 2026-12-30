@@ -48,8 +48,8 @@ class RestingPhaseView extends GetView<TrainingSessionController> {
                   const SizedBox(width: 7),
                   Text(
                     controller.completedSetLabel,
-                    style: const TextStyle(
-                        color: AppColors.primary,
+                    style: TextStyle(
+                        color: AppColors.brandText(context),
                         fontWeight: FontWeight.bold,
                         fontSize: 13),
                   ),
@@ -110,7 +110,7 @@ class RestingPhaseView extends GetView<TrainingSessionController> {
                         fontSize: 52,
                         fontWeight: FontWeight.w900,
                         color: warning
-                            ? AppColors.warning
+                            ? AppColors.accentText(context, AppColors.warning)
                             : colorScheme.onSurface,
                         fontFeatures: const [FontFeature.tabularFigures()],
                         height: 1,
@@ -126,7 +126,7 @@ class RestingPhaseView extends GetView<TrainingSessionController> {
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.warning,
+                          color: AppColors.accentText(context, AppColors.warning),
                           letterSpacing: 0.1,
                         ),
                       ),

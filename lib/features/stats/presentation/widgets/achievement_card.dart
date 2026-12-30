@@ -78,9 +78,9 @@ class AchievementCard extends StatelessWidget {
                       Flexible(
                         child: Text(
                           StatsController.formatDate(earnedAt.toIso8601String()),
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.gold,
+                              color: AppColors.accentText(context, AppColors.gold),
                               fontWeight: FontWeight.w600),
                         ),
                       ),

@@ -178,10 +178,10 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(text,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.bold,
-              color: AppColors.primary,
+              color: AppColors.brandText(context),
               letterSpacing: 0.1)),
     );
   }
@@ -225,7 +225,7 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
             style: TextStyle(
               fontWeight:
                   isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected ? AppColors.primary : null,
+              color: isSelected ? AppColors.brandText(context) : null,
             ),
           ),
           subtitle: Text(ex.muscleGroup ?? 'General'),

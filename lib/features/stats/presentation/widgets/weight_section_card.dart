@@ -86,7 +86,7 @@ class _WeightChart extends StatelessWidget {
             showTitles: true,
             reservedSize: 44,
             getTitlesWidget: (v, _) => Text('${v.toStringAsFixed(0)}kg',
-                style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ),
         ),
         bottomTitles: AxisTitles(
@@ -103,7 +103,7 @@ class _WeightChart extends StatelessWidget {
               }
               return Text(
                   DateFormat('dd/MM').format(history[idx].createdAt),
-                  style: const TextStyle(fontSize: 9, color: Colors.grey));
+                  style: TextStyle(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant));
             },
           ),
         ),

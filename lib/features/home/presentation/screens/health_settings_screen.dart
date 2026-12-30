@@ -74,7 +74,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
                       color: Color(0xFFFF3B5C), size: 28),
                 ),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -84,7 +84,7 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
                       SizedBox(height: 4),
                       Text(
                         'Power Stack sincroniza tus datos de entrenamiento y salud con la app Apple Health.',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -164,10 +164,10 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
                       ),
 
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Puedes revocar estos permisos en cualquier momento desde Ajustes › Salud › Apps › Power Stack.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 11, color: Colors.grey),
+            style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -187,19 +187,19 @@ class _HealthSettingsScreenState extends State<HealthSettingsScreen> {
           const Icon(Icons.check_circle_rounded,
               color: AppColors.primary, size: 22),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Permisos activados',
                     style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: AppColors.brandText(context),
                         fontSize: 13)),
                 SizedBox(height: 2),
                 Text(
                   'Para modificarlos ve a Ajustes › Salud › Apps › Power Stack.',
-                  style: TextStyle(fontSize: 11, color: Colors.grey),
+                  style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ],
             ),

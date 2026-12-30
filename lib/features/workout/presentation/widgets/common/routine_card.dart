@@ -228,7 +228,7 @@ class RoutineCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.supersetAccent,
+                  color: AppColors.accentText(context, AppColors.supersetAccent),
                   letterSpacing: 0.1,
                 ),
               ),

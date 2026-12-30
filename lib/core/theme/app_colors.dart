@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   /// Verde de marca legible como texto: oscuro en tema claro, lima en oscuro.
-  static Color brandText(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? primary : primaryStrong;
+  static Color brandText(BuildContext context) => accentText(context, primary);
+
+  /// Cualquier color de acento legible como texto: más oscuro en tema claro, igual en oscuro.
+  static Color accentText(BuildContext context, Color accent) {
+    if (Theme.of(context).brightness == Brightness.dark) return accent;
+    return accent == primary ? primaryStrong : Color.lerp(accent, Colors.black, 0.4)!;
+  }
 
   // Paleta "Power Stack Light"
   static const Color primary        = Color(0xFFA1CD35); // Verde Lima Fit

@@ -67,13 +67,13 @@ class GoalCard extends StatelessWidget {
               children: [
                 Text(
                   'Actual: $current',
-                  style: const TextStyle(color: Colors.grey, fontSize: 13),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
                 ),
                 Text(
                   '${(progress * 100).toInt()}%',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: AppColors.brandText(context),
                   ),
                 ),
               ],

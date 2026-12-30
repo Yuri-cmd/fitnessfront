@@ -51,7 +51,9 @@ class WeekCalendarStrip extends StatelessWidget {
                         .substring(0, 3)
                         .toLowerCase(),
                     style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.grey,
+                      color: isSelected
+                          ? AppColors.onPrimary
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
                       fontSize: 12,
                       fontWeight:
                           isSelected ? FontWeight.bold : FontWeight.normal,
@@ -61,7 +63,9 @@ class WeekCalendarStrip extends StatelessWidget {
                   Text(
                     day.day.toString(),
                     style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.textTitle,
+                      color: isSelected
+                          ? AppColors.onPrimary
+                          : Theme.of(context).colorScheme.onSurface,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
