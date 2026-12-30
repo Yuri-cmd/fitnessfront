@@ -150,7 +150,7 @@ class _RoutinesScreenState extends State<RoutinesScreen>
       final sets = List<Map<String, dynamic>>.from(result['sets'] as List);
       final startTime = result['startTime'] as DateTime?;
 
-      showStreakCelebration();
+      showStreakCelebration(sets);
       unawaited(_c.completeRoutine(routine.id, sets, startTime));
     }
   }

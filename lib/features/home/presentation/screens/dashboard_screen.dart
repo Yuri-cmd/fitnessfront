@@ -100,7 +100,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (result is Map && mounted) {
       final sets = List<Map<String, dynamic>>.from(result['sets'] as List);
       final startTime = result['startTime'] as DateTime?;
-      showStreakCelebration();
+      showStreakCelebration(sets);
       unawaited(wc.completeRoutine(routine.id, sets, startTime));
     }
   }

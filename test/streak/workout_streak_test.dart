@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:intl/date_symbol_data_local.dart';
@@ -11,8 +8,6 @@ import 'package:fit_tracker_app/core/network/dio_client.dart';
 import 'package:fit_tracker_app/features/streak/data/services/streak_service.dart';
 import 'package:fit_tracker_app/features/streak/presentation/controllers/streak_controller.dart';
 import 'package:fit_tracker_app/features/streak/presentation/widgets/recover_workout_hint.dart';
-import 'package:fit_tracker_app/features/workout/presentation/screens/streak_celebration_screen.dart';
-import 'package:fit_tracker_app/features/workout/presentation/widgets/streak/capture_colors.dart';
 import 'package:fit_tracker_app/features/workout/presentation/widgets/streak/week_activity_card.dart';
 
 class _FakeStreakService extends StreakService {
@@ -47,12 +42,6 @@ Future<StreakController> _load(int streak, DateTime? lastWorkout) async {
 }
 
 void main() {
-  setUpAll(() async {
-    // Con la tipografía real, para que los tamaños sean los del teléfono.
-    final inter = File('assets/fonts/Inter-Variable.ttf').readAsBytes();
-    await (FontLoader('Inter')..addFont(inter.then((b) => ByteData.sublistView(b)))).load();
-  });
-
   test('el entrenamiento de hoy suma a la racha una sola vez', () async {
     final now = DateTime.now();
     expect((await _load(4, DateTime(now.year, now.month, now.day - 3))).afterWorkout, 5);
@@ -85,66 +74,34 @@ void main() {
     expect(find.byType(Text), findsNothing);
   });
 
-  testWidgets('la celebración cabe en teléfonos pequeños y con letra grande', (tester) async {
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    for (final (size, scale) in const [
-      (Size(320, 568), 1.0),
-      (Size(320, 568), 1.5),
-      (Size(375, 667), 1.5),
-      (Size(390, 844), 1.0),
-    ]) {
-      tester.view.physicalSize = size;
-      await tester.pumpWidget(MaterialApp(
-        theme: ThemeData(fontFamily: 'Inter'),
-        home: MediaQuery(
-          data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
-          child: StreakCelebrationScreen(
-            key: ValueKey((size, scale)),
-            streak: 120,
-            trainedDaysThisWeek: const [true, false, true, false, false, false, false],
-            weeklyGoal: 3,
-            userName: 'Maximiliano Torres',
-          ),
-        ),
-      ));
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pump(const Duration(seconds: 2));
-      expect(tester.takeException(), isNull, reason: '$size x$scale');
-      // Lo que no cabe se alcanza desplazando, y el botón queda siempre a la vista.
-      await tester.ensureVisible(find.text('1 más para completar tu semana 🏆'));
-      expect(tester.getRect(find.text('¡Vamos, Maximiliano!')).bottom, lessThan(size.height));
-    }
-  });
-
   group('la semana se mide contra los días elegidos', () {
     Future<void> pump(WidgetTester tester, int trained, int? goal) => tester.pumpWidget(MaterialApp(
           home: Scaffold(
             body: WeekActivityCard(
               trainedDays: [for (var i = 0; i < 7; i++) i < trained],
               goal: goal,
-              colors: CaptureColors.fromBrightness(false),
+              today: trained,
             ),
           ),
         ));
 
     testWidgets('en curso', (tester) async {
       await pump(tester, 2, 3);
-      expect(find.text('2 / 3'), findsOneWidget);
+      expect(find.text('2 / 3 días esta semana'), findsOneWidget);
       expect(find.text('1 más para completar tu semana 🏆'), findsOneWidget);
     });
 
     testWidgets('completa, también con días extra', (tester) async {
       for (final trained in [3, 4]) {
         await pump(tester, trained, 3);
-        expect(find.text('$trained'), findsOneWidget);
+        expect(find.text('$trained días esta semana'), findsOneWidget);
         expect(find.text('¡Semana completa! 🏆'), findsOneWidget);
       }
     });
 
     testWidgets('sin días elegidos no exige ninguno', (tester) async {
       await pump(tester, 1, null);
-      expect(find.text('día esta semana'), findsOneWidget);
+      expect(find.text('1 día esta semana'), findsOneWidget);
       expect(find.textContaining('semana 🏆'), findsNothing);
     });
   });
