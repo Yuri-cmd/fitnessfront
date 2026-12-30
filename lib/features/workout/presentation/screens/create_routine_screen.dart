@@ -623,7 +623,7 @@ class _ExerciseTile extends StatelessWidget {
             ),
             // Actions
             IconButton(
-              icon: const Icon(Icons.edit_outlined, color: AppColors.primaryStrong),
+              icon: Icon(Icons.edit_outlined, color: AppColors.brandText(context)),
               onPressed: onEdit,
               iconSize: 20,
               constraints: const BoxConstraints(),

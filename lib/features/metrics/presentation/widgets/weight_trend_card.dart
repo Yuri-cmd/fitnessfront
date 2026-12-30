@@ -236,7 +236,7 @@ class _TrendChart extends StatelessWidget {
         if (trend.goal != null && trend.goal! > 0 && trend.goal! >= minY && trend.goal! <= maxY)
           HorizontalLine(
             y: trend.goal!,
-            color: AppColors.primaryStrong.withValues(alpha: 0.5),
+            color: AppColors.brandText(context).withValues(alpha: 0.5),
             strokeWidth: 1.5,
             dashArray: [6, 4],
           ),
@@ -303,7 +303,7 @@ class _Legend extends StatelessWidget {
               height: 7,
               decoration: BoxDecoration(color: muted.withValues(alpha: 0.25), shape: BoxShape.circle)),
           'Registro diario'),
-      item(Container(width: 14, height: 1.5, color: AppColors.primaryStrong.withValues(alpha: 0.5)), 'Meta'),
+      item(Container(width: 14, height: 1.5, color: AppColors.brandText(context).withValues(alpha: 0.5)), 'Meta'),
     ]);
   }
 }

@@ -76,7 +76,7 @@ class StreakRing extends StatelessWidget {
                     'Meta: $nextMilestone días',
                     style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.primaryStrong,
+                        color: AppColors.brandText(context),
                         fontWeight: FontWeight.w700),
                   ),
                 ),

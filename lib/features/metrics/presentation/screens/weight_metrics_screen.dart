@@ -86,7 +86,7 @@ class _WeightHistoryList extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Row(
                   children: [
-                    const Icon(Icons.scale_outlined, color: AppColors.primaryStrong, size: 20),
+                    Icon(Icons.scale_outlined, color: AppColors.brandText(context), size: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(

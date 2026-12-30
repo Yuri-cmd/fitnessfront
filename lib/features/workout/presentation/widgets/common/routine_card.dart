@@ -49,7 +49,7 @@ class RoutineCard extends StatelessWidget {
     final (IconData icon, Color tone) = archived
         ? (Icons.archive_outlined, muted)
         : doneToday
-            ? (Icons.check_rounded, AppColors.primaryStrong)
+            ? (Icons.check_rounded, AppColors.brandText(context))
             : (Icons.fitness_center_rounded, theme.colorScheme.onSurface);
 
     return Padding(
@@ -96,7 +96,7 @@ class RoutineCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         AppPill(
                           label: doneToday ? 'Hecha hoy' : 'Hecha esta semana',
-                          color: doneToday ? AppColors.primaryStrong : muted,
+                          color: doneToday ? AppColors.brandText(context) : muted,
                           icon: Icons.check_rounded,
                           fontSize: 11,
                         ),
