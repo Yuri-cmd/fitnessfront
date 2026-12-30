@@ -9,6 +9,7 @@ import 'package:fit_tracker_app/features/notifications/presentation/controllers/
 import 'package:fit_tracker_app/features/notifications/presentation/widgets/notification_section_card.dart';
 import 'package:fit_tracker_app/features/notifications/presentation/widgets/time_pill.dart';
 import 'package:fit_tracker_app/features/streak/presentation/controllers/streak_controller.dart';
+import 'package:fit_tracker_app/features/water/presentation/controllers/water_controller.dart';
 
 Future<void> _pickTime(
   BuildContext ctx,
@@ -85,7 +86,11 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
     final ok = await c.save();
-    if (ok) Get.find<StreakController>().load(); // Los días de entrenamiento pueden cambiarla.
+    if (ok) {
+      // Inicio muestra la racha y la meta de vasos, que dependen de estos ajustes.
+      Get.find<StreakController>().load();
+      Get.find<WaterController>().loadTodayWater();
+    }
     messenger.showSnackBar(SnackBar(
       content: Text(ok ? 'Tus avisos quedaron guardados.' : 'No se pudo guardar. Inténtalo de nuevo.'),
     ));
