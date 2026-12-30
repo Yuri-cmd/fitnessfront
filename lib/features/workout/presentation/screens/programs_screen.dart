@@ -5,7 +5,6 @@ import 'package:fit_tracker_app/core/widgets/app_card.dart';
 import 'package:fit_tracker_app/core/widgets/app_pill.dart';
 import 'package:fit_tracker_app/core/widgets/empty_state_view.dart';
 import 'package:fit_tracker_app/features/notifications/data/services/notification_settings_service.dart';
-import 'package:fit_tracker_app/features/notifications/presentation/controllers/notification_settings_controller.dart';
 import 'package:fit_tracker_app/features/workout/data/models/training_models.dart';
 import 'package:fit_tracker_app/features/workout/presentation/controllers/workout_controller.dart';
 
@@ -67,9 +66,6 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
       try {
         await Get.find<NotificationSettingsService>()
             .updateSettings({'workout_reminder_enabled': true, 'training_days': result.days});
-        if (Get.isRegistered<NotificationSettingsController>()) {
-          Get.find<NotificationSettingsController>().load();
-        }
       } catch (e) {
         debugPrint('Training days error: $e');
         messenger.showSnackBar(const SnackBar(

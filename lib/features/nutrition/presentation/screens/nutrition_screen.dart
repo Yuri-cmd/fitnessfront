@@ -12,6 +12,7 @@ import 'package:fit_tracker_app/features/nutrition/presentation/widgets/add_meal
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/adjustment_card.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/macro_summary.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/meal_card.dart';
+import 'package:fit_tracker_app/features/tour/app_tour.dart';
 
 /// Abre el formulario de dieta, pidiendo antes los datos de perfil que falten.
 Future<void> openPlanForm(BuildContext context) async {
@@ -38,6 +39,7 @@ class NutritionScreen extends StatelessWidget {
           bottom: const TabBar(tabs: [Tab(text: 'Hoy'), Tab(text: 'Mi dieta')]),
         ),
         floatingActionButton: FloatingActionButton.extended(
+          key: TourTargets.addMeal,
           heroTag: 'fab_meal',
           onPressed: () => showAddMealSheet(context),
           backgroundColor: AppColors.primary,

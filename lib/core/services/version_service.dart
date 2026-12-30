@@ -41,7 +41,7 @@ class VersionService {
       if (!hasUpdate) return;
       if (!context.mounted) return;
 
-      _showDialog(
+      await _showDialog(
         context,
         latest: latest,
         notes: notes,
@@ -65,14 +65,14 @@ class VersionService {
     return 0;
   }
 
-  static void _showDialog(
+  static Future<void> _showDialog(
     BuildContext context, {
     required String latest,
     required String notes,
     required String storeUrl,
     required bool force,
   }) {
-    showDialog(
+    return showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => PopScope(

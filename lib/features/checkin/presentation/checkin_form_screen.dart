@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:fit_tracker_app/features/checkin/data/checkin_models.dart';
 import 'package:fit_tracker_app/features/checkin/presentation/checkin_controller.dart';
+import 'package:fit_tracker_app/features/checkin/presentation/checkin_result.dart';
 import 'package:fit_tracker_app/features/home/presentation/widgets/profile_sheet.dart';
 
 const _consentKey = 'ai_progress_photos_consent';
@@ -19,8 +20,8 @@ Future<bool> _ensureConsent(BuildContext context) async {
     builder: (dialog) => AlertDialog(
       title: const Text('Tus fotos son privadas'),
       content: const Text(
-        'Para comparar tu progreso enviamos a Google Gemini tus fotos de este control y del '
-        'anterior, tu peso, tu objetivo y tu número de entrenamientos. No enviamos tu nombre '
+        'Para revisar tus fotos y comparar tu progreso enviamos a Google Gemini las de este control '
+        'y las del anterior, tu peso, tu objetivo y tu número de entrenamientos. No enviamos tu nombre '
         'ni tu correo.\n\n'
         'Se guardan en nuestro servidor, solo tú las ves en la app y puedes borrarlas cuando '
         'quieras. Usa ropa deportiva; no hace falta mostrar la cara.\n\n'
@@ -45,7 +46,8 @@ Future<void> openCheckinForm(BuildContext context) async {
     if (c.status.value?.blockedCode != null) return;
   }
   if (!context.mounted || !await _ensureConsent(context)) return;
-  await Get.to(() => const CheckinFormScreen());
+  final saved = await Get.to<Checkin>(() => const CheckinFormScreen());
+  if (saved != null && context.mounted) await showCheckinResult(context, saved, c.status.value);
 }
 
 class CheckinFormScreen extends StatefulWidget {
@@ -56,6 +58,8 @@ class CheckinFormScreen extends StatefulWidget {
 }
 
 class _CheckinFormScreenState extends State<CheckinFormScreen> {
+  /// El primero es el punto de partida: se guarda sin calificar.
+  final bool _isFirst = Get.find<CheckinController>().status.value?.isFirst ?? false;
   final _weight = TextEditingController();
   final _photos = <PhotoView, XFile>{};
   final _previews = <PhotoView, Uint8List>{};
@@ -166,13 +170,7 @@ class _CheckinFormScreenState extends State<CheckinFormScreen> {
       });
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
-    Navigator.pop(context);
-    messenger.showSnackBar(SnackBar(
-      content: Text(result.checkin?.analysis == null
-          ? 'Control guardado. El análisis quedó pendiente: reinténtalo en Progreso → Fotos.'
-          : 'Control guardado. Mira el resultado en Progreso → Fotos.'),
-    ));
+    Navigator.pop(context, result.checkin);
   }
 
   @override
@@ -181,7 +179,7 @@ class _CheckinFormScreenState extends State<CheckinFormScreen> {
     return PopScope(
       canPop: !_sending,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Control semanal')),
+        appBar: AppBar(title: Text(_isFirst ? 'Tu punto de partida' : 'Control semanal')),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
@@ -203,8 +201,11 @@ class _CheckinFormScreenState extends State<CheckinFormScreen> {
             Text('2. Tus fotos', style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'De cuerpo entero, con ropa deportiva. Repite cada semana el mismo lugar, luz y '
-              'distancia para que la comparación sea justa.',
+              _isFirst
+                  ? 'De cuerpo entero, con ropa deportiva. Elige un lugar con buena luz donde puedas '
+                      'repetirlas cada semana.'
+                  : 'De cuerpo entero, con ropa deportiva. Usa el mismo lugar, luz y distancia que la '
+                      'vez anterior para que la comparación sea justa.',
               style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
             ),
             const SizedBox(height: 12),
@@ -230,7 +231,12 @@ class _CheckinFormScreenState extends State<CheckinFormScreen> {
             ],
             ElevatedButton(
               onPressed: _busy ? null : _submit,
-              child: Text(_sending ? 'Analizando tu progreso…' : 'Guardar y analizar'),
+              child: Text(switch ((_sending, _isFirst)) {
+                (true, true) => 'Revisando tus fotos…',
+                (true, false) => 'Calificando tu avance…',
+                (false, true) => 'Guardar mi punto de partida',
+                (false, false) => 'Guardar y calificar',
+              }),
             ),
             if (_sending) ...[
               const SizedBox(height: 14),

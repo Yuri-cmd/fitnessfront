@@ -71,7 +71,7 @@ class PrivacyScreen extends StatelessWidget {
             'La aplicación puede solicitar:',
             bullets: [
               'Internet: para sincronizar tus datos con el servidor.',
-              'Notificaciones: para recordatorios de entrenamiento e hidratación (opcional).',
+              'Notificaciones: para tus recordatorios de entrenamiento, comidas, agua, peso y control semanal, y tu resumen de la semana (opcional).',
             ],
             footer: 'La cámara y la galería solo se usan cuando eliges una foto de comida o de tu control semanal. No accedemos a tu micrófono, contactos ni ubicación.',
           ),

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:fit_tracker_app/core/theme/app_radii.dart';
 import 'package:fit_tracker_app/core/widgets/app_card.dart';
+import 'package:fit_tracker_app/core/services/notification_service.dart';
 import 'package:fit_tracker_app/core/services/version_service.dart';
 import 'package:fit_tracker_app/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:fit_tracker_app/features/checkin/presentation/checkin_controller.dart';
@@ -20,6 +21,7 @@ import 'package:fit_tracker_app/features/report/report_controller.dart';
 import 'package:fit_tracker_app/features/report/report_screen.dart';
 import 'package:fit_tracker_app/features/streak/presentation/controllers/streak_controller.dart';
 import 'package:fit_tracker_app/features/streak/presentation/widgets/streak_pills.dart';
+import 'package:fit_tracker_app/features/tour/app_tour.dart';
 import 'package:fit_tracker_app/features/water/presentation/controllers/water_controller.dart';
 import 'package:fit_tracker_app/features/water/presentation/widgets/water_section.dart';
 import 'package:fit_tracker_app/features/workout/presentation/controllers/training_session_controller.dart';
@@ -37,20 +39,40 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int? _activeSessionRoutineId;
+  DateTime _refreshedAt = DateTime.now();
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    // Al volver después de un rato, por ejemplo desde un aviso, los datos pueden ser de otro día.
+    _lifecycle = AppLifecycleListener(onResume: () {
+      if (DateTime.now().difference(_refreshedAt) < const Duration(minutes: 15)) return;
+      setState(() {});
+      _refresh();
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _refresh();
-      VersionService.checkAndPrompt(context);
-      // Delay biometric offer so it never stacks on top of a version dialog
-      Future.delayed(const Duration(milliseconds: 500), () {
-        if (Get.isDialogOpen != true) _offerBiometricIfNeeded();
-      });
+      _welcome();
     });
     _checkForSavedSession();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Lo que puede aparecer al entrar, una cosa a la vez.
+  Future<void> _welcome() async {
+    final toured = await showAppTourIfNeeded(context);
+    if (!mounted) return;
+    await VersionService.checkAndPrompt(context);
+    final push = Get.find<NotificationService>();
+    if (await push.requestPermission()) unawaited(push.register());
+    if (mounted && !toured) _offerBiometricIfNeeded();
   }
 
   Future<void> _checkForSavedSession() async {
@@ -120,6 +142,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   /// Carga todo al entrar (los controladores se crean antes de iniciar sesión).
   Future<void> _refresh() async {
+    _refreshedAt = DateTime.now();
     final fitness = Get.find<FitnessController>();
     await Future.wait([
       fitness.loadProfile(),
@@ -253,23 +276,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: List.generate(7, (i) {
                 final done = workout.weeklyProgress[i + 1] ?? false;
-                return Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: done
-                        ? AppColors.primary
-                        : theme.colorScheme.onSurface.withValues(alpha: 0.06),
-                    border: i + 1 == today
-                        ? Border.all(color: AppColors.primaryStrong, width: 2)
-                        : null,
+                // Se encogen en teléfonos angostos en vez de salirse de la tarjeta.
+                return Flexible(
+                  child: Container(
+                    constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: done
+                          ? AppColors.primary
+                          : theme.colorScheme.onSurface.withValues(alpha: 0.06),
+                      border: i + 1 == today
+                          ? Border.all(color: AppColors.primaryStrong, width: 2)
+                          : null,
+                    ),
+                    child: done
+                        ? const Icon(Icons.check_rounded,
+                            size: 18, color: AppColors.onPrimary)
+                        : Text(days[i], style: theme.textTheme.labelMedium),
                   ),
-                  child: done
-                      ? const Icon(Icons.check_rounded,
-                          size: 18, color: AppColors.onPrimary)
-                      : Text(days[i], style: theme.textTheme.labelMedium),
                 );
               }),
             ),

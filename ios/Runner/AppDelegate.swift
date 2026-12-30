@@ -1,7 +1,9 @@
 import Flutter
 import UIKit
 import ActivityKit
+import FirebaseCore
 import UserNotifications
+import firebase_messaging
 
 // ── Shared attributes (must match WorkoutActivityExtension.swift exactly) ─────
 
@@ -148,8 +150,11 @@ private class LiveActivityManager {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        // Request notification permission for background rest-end alerts
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        // Con UIScene los plugins se registran después de este método. Lo que hace falta para
+        // recibir avisos se prepara aquí; el permiso lo pide la app al llegar a Inicio.
+        FirebaseApp.configure()
+        FLTFirebaseMessagingPlugin.configureNotificationCenterDelegate()
+        application.registerForRemoteNotifications()
 
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }

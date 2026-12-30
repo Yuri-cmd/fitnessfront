@@ -1,13 +1,12 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fit_tracker_app/core/constants/app_constants.dart';
 import 'package:fit_tracker_app/core/services/auth_events.dart';
+import 'package:fit_tracker_app/core/services/notification_service.dart';
 import 'package:fit_tracker_app/features/auth/data/models/auth_response.dart';
 import 'package:fit_tracker_app/features/auth/data/services/auth_service.dart';
 import 'package:fit_tracker_app/features/auth/data/services/biometric_service.dart';
@@ -25,7 +24,6 @@ class AuthController extends GetxController {
   final isBiometricAvailable = false.obs;
 
   late final StreamSubscription<void> _unauthorizedSub;
-  StreamSubscription<String>? _fcmRefreshSub;
 
   AuthController(this._authService);
 
@@ -39,7 +37,6 @@ class AuthController extends GetxController {
   @override
   void onClose() {
     _unauthorizedSub.cancel();
-    _fcmRefreshSub?.cancel();
     super.onClose();
   }
 
@@ -112,6 +109,8 @@ class AuthController extends GetxController {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(AppConstants.authTokenKey, token);
         await prefs.setString(AppConstants.userNameKey, loadedName);
+        // Cuenta nueva: el recorrido se muestra aunque otra persona ya lo viera en este teléfono.
+        await prefs.remove(AppConstants.tourSeenKey);
         userName.value = loadedName;
         isAuthenticated.value = true;
         isLoading.value = false;
@@ -152,7 +151,6 @@ class AuthController extends GetxController {
         isBiometricAvailable.value = await _biometricService.isAvailable();
         isAuthenticated.value = true;
         isLoading.value = false;
-        _registerFcmToken();
         return true;
       }
     } catch (e) {
@@ -163,7 +161,7 @@ class AuthController extends GetxController {
   }
 
   Future<void> logout() async {
-    await _unregisterFcmToken();
+    await Get.find<NotificationService>().unregister();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(AppConstants.authTokenKey);
     await prefs.remove(AppConstants.userNameKey);
@@ -210,33 +208,5 @@ class AuthController extends GetxController {
     }
     isLoading.value = false;
     return false;
-  }
-
-  Future<void> _registerFcmToken() async {
-    if (!Platform.isIOS) return;
-    try {
-      final settings = await FirebaseMessaging.instance.requestPermission();
-      debugPrint('📲 FCM permission: ${settings.authorizationStatus}');
-      if (settings.authorizationStatus != AuthorizationStatus.authorized) return;
-      final token = await FirebaseMessaging.instance.getToken();
-      debugPrint('📱 FCM TOKEN: $token');
-      if (token != null) await _authService.saveFcmToken(token);
-      _fcmRefreshSub?.cancel();
-      _fcmRefreshSub = FirebaseMessaging.instance.onTokenRefresh
-          .listen((t) => _authService.saveFcmToken(t));
-    } catch (e) {
-      debugPrint('FCM register error: $e');
-    }
-  }
-
-  Future<void> _unregisterFcmToken() async {
-    if (!Platform.isIOS) return;
-    try {
-      final token = await FirebaseMessaging.instance.getToken();
-      if (token != null) await _authService.removeFcmToken(token);
-      await FirebaseMessaging.instance.deleteToken();
-    } catch (e) {
-      debugPrint('FCM unregister error: $e');
-    }
   }
 }

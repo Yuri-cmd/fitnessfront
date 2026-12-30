@@ -84,6 +84,10 @@
 	</array>
 
 	<!-- Firebase / Push Notifications -->
+	<!-- En release el plugin marca el token de Apple como de producción aunque la app esté firmada
+	     para desarrollo. Sin inicio automático lo detecta Firebase según el perfil de firma. -->
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<false/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

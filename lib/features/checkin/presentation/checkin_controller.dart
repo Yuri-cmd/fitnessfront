@@ -56,11 +56,13 @@ class CheckinController extends GetxController {
     isLoading.value = false;
   }
 
+  /// Quien ya empezó pospone su control hasta mañana; a quien no, se le vuelve a ofrecer en una semana.
   Future<void> snooze() async {
     snoozed.value = true;
+    final days = status.value?.isFirst ?? true ? 7 : 1;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-        _snoozeKey, DateTime.now().add(const Duration(days: 7)).toIso8601String());
+        _snoozeKey, DateTime.now().add(Duration(days: days)).toIso8601String());
   }
 
   Future<({double? weight, String? error})> readScale(XFile photo) async {

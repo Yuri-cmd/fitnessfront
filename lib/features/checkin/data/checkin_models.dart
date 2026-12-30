@@ -23,7 +23,7 @@ class CheckinObservation {
 }
 
 class CheckinAnalysis {
-  /// Nota del avance (1–10); null en el primer control, que es la base.
+  /// Nota del avance (1–10); null en el primer control, que es el punto de partida.
   final int? score;
   final String summary;
   final List<CheckinObservation> observations;
@@ -50,7 +50,7 @@ class Checkin {
   final double weight;
   final DateTime createdAt;
 
-  /// null si la IA no estaba disponible: se puede reintentar.
+  /// null si la IA no estaba disponible para calificarlo: se puede reintentar.
   final CheckinAnalysis? analysis;
 
   Checkin.fromJson(Map<String, dynamic> json)
@@ -65,18 +65,34 @@ class Checkin {
 class CheckinStatus {
   /// Del más reciente al más antiguo.
   final List<Checkin> checkins;
-  final bool canCheckIn;
+
+  /// Día en que toca el siguiente, desde las 00:00. Nulo si todavía no hay ninguno.
   final DateTime? nextDueAt;
 
   /// birth_date o minor si la persona no puede usar el control con fotos.
   final String? blockedCode;
   final String? blockedMessage;
 
+  /// Todavía no hay punto de partida.
+  bool get isFirst => checkins.isEmpty;
+
+  bool get canCheckIn => nextDueAt == null || !DateTime.now().isBefore(nextDueAt!);
+
+  /// Días de calendario que faltan para el siguiente control.
+  int get daysLeft {
+    final due = nextDueAt;
+    if (due == null) return 0;
+    final now = DateTime.now();
+    final days = DateTime.utc(due.year, due.month, due.day)
+        .difference(DateTime.utc(now.year, now.month, now.day))
+        .inDays;
+    return days < 0 ? 0 : days;
+  }
+
   CheckinStatus.fromJson(Map<String, dynamic> json)
       : checkins = (json['checkins'] as List<dynamic>? ?? [])
             .map((e) => Checkin.fromJson(e as Map<String, dynamic>))
             .toList(),
-        canCheckIn = json['can_check_in'] == true,
         nextDueAt = DateTime.tryParse(json['next_due_at']?.toString() ?? '')?.toLocal(),
         blockedCode = (json['blocked'] as Map<String, dynamic>?)?['code'] as String?,
         blockedMessage = (json['blocked'] as Map<String, dynamic>?)?['message'] as String?;

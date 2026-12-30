@@ -18,6 +18,7 @@ import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:fit_tracker_app/core/theme/app_radii.dart';
 import 'package:fit_tracker_app/core/widgets/app_card.dart';
 import 'package:fit_tracker_app/features/onboarding/presentation/widgets/onboarding_view.dart';
+import 'package:fit_tracker_app/features/tour/app_tour.dart';
 import 'package:fit_tracker_app/features/workout/presentation/controllers/training_session_controller.dart';
 
 class RoutinesScreen extends StatefulWidget {
@@ -73,6 +74,8 @@ class _RoutinesScreenState extends State<RoutinesScreen>
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        key: TourTargets.newRoutine,
+        tooltip: 'Nueva rutina',
         heroTag: 'fab_routines',
         onPressed: () => Get.to(() => const CreateRoutineScreen()),
         backgroundColor: AppColors.primary,

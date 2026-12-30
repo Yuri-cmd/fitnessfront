@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:fit_tracker_app/core/widgets/app_card.dart';
 import 'package:fit_tracker_app/core/widgets/empty_state_view.dart';
@@ -8,9 +7,7 @@ import 'package:fit_tracker_app/features/checkin/data/checkin_models.dart';
 import 'package:fit_tracker_app/features/checkin/data/checkin_service.dart';
 import 'package:fit_tracker_app/features/checkin/presentation/checkin_controller.dart';
 import 'package:fit_tracker_app/features/checkin/presentation/checkin_form_screen.dart';
-
-String _date(DateTime d) => DateFormat("d 'de' MMMM", 'es_ES').format(d);
-String _kg(double v) => '${v.toStringAsFixed(1).replaceAll('.', ',')} kg';
+import 'package:fit_tracker_app/features/checkin/presentation/checkin_result.dart';
 
 /// Pestaña «Fotos» de Progreso: resultado del último control, comparación e historial.
 class CheckinScreen extends StatefulWidget {
@@ -87,17 +84,27 @@ class _NextCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final first = status.checkins.isEmpty;
+    final first = status.isFirst;
     if (!status.canCheckIn) {
+      final days = status.daysLeft;
+      final which = status.checkins.length == 1 ? 'primera' : 'próxima';
       return AppCard(
         child: Row(
           children: [
             Icon(Icons.event_available_rounded, color: AppColors.brandText(context)),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                'Próximo control: ${status.nextDueAt == null ? 'en una semana' : _date(status.nextDueAt!)}',
-                style: theme.textTheme.titleSmall,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Próximo control: ${checkinWeekday(status.nextDueAt!)}',
+                      style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${days == 1 ? 'Falta 1 día' : 'Faltan $days días'} para tu $which calificación.',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
               ),
             ),
           ],
@@ -109,24 +116,60 @@ class _NextCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(first ? 'Tu primer control' : 'Toca tu control semanal',
+          Text(first ? 'Empieza hoy tu control semanal' : 'Hoy toca tu control semanal',
               style: theme.textTheme.titleMedium),
           const SizedBox(height: 6),
           Text(
             first
-                ? 'Registra tu peso y 3 fotos: frente, lado y espalda. Será tu punto de partida, y '
-                    'desde la próxima semana la IA calificará tu avance.'
-                : 'Peso y 3 fotos: la IA los compara con tu control anterior y califica tu avance.',
+                ? 'Sube tu peso y 3 fotos: frente, lado y espalda.'
+                : 'Repite tus 3 fotos y tu peso: la IA los compara con tu control anterior y '
+                    'califica tu avance.',
             style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
           ),
-          const SizedBox(height: 14),
+          if (first) ...[const SizedBox(height: 16), const _HowItWorks()],
+          const SizedBox(height: 16),
           ElevatedButton.icon(
             onPressed: () => openCheckinForm(context),
             icon: const Icon(Icons.photo_camera_rounded),
-            label: const Text('Hacer mi control'),
+            label: Text(first ? 'Guardar mi punto de partida' : 'Hacer mi control'),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Qué pasa hoy y qué pasa en una semana, para quien todavía no empieza.
+class _HowItWorks extends StatelessWidget {
+  const _HowItWorks();
+
+  static const _steps = [
+    (Icons.flag_rounded, 'Hoy', 'Guardas tu punto de partida'),
+    (Icons.event_repeat_rounded, 'En 7 días', 'Repites tus fotos y tu peso'),
+    (Icons.star_rounded, 'Ese día', 'Recibes tu calificación'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (icon, day, action) in _steps)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Column(
+                children: [
+                  Icon(icon, color: AppColors.brandText(context)),
+                  const SizedBox(height: 6),
+                  Text(day, style: theme.textTheme.titleSmall),
+                  Text(action, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -165,14 +208,14 @@ class _ResultCardState extends State<_ResultCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Análisis pendiente', style: theme.textTheme.titleMedium),
+            Text('Calificación pendiente', style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(_error ?? 'Tus fotos y tu peso están guardados. La IA no estaba disponible.',
                 style: theme.textTheme.bodyMedium),
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: _busy ? null : _retry,
-              child: Text(_busy ? 'Analizando…' : 'Analizar ahora'),
+              child: Text(_busy ? 'Calificando…' : 'Calificar ahora'),
             ),
           ],
         ),
@@ -180,132 +223,7 @@ class _ResultCardState extends State<_ResultCard> {
     }
     return AppCard(
       padding: const EdgeInsets.all(18),
-      child: _AnalysisView(checkin: widget.checkin, analysis: a),
-    );
-  }
-}
-
-class _AnalysisView extends StatelessWidget {
-  final Checkin checkin;
-  final CheckinAnalysis analysis;
-  const _AnalysisView({required this.checkin, required this.analysis});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final a = analysis;
-    final change = a.weightChange;
-    final days = a.daysSincePrevious;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            if (a.score != null) ...[
-              _Score(score: a.score!),
-              const SizedBox(width: 16),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(a.score == null ? 'Tu punto de partida' : 'Tu avance',
-                      style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(
-                    change == null
-                        ? '${_date(checkin.createdAt)} · ${_kg(checkin.weight)}'
-                        : '${_kg(checkin.weight)} (${change > 0 ? '+' : change < 0 ? '−' : ''}${_kg(change.abs())} en $days ${days == 1 ? 'día' : 'días'})',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(a.summary, style: theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
-        for (final o in a.observations)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  switch (o.trend) {
-                    'better' => Icons.trending_up_rounded,
-                    'focus' => Icons.adjust_rounded,
-                    _ => Icons.trending_flat_rounded,
-                  },
-                  size: 20,
-                  color: switch (o.trend) {
-                    'better' => AppColors.brandText(context),
-                    'focus' => AppColors.warning,
-                    _ => theme.colorScheme.onSurfaceVariant,
-                  },
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(o.area, style: theme.textTheme.titleSmall),
-                      Text(o.detail, style: theme.textTheme.bodyMedium),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        if (a.nextSteps.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Text('Para esta semana', style: theme.textTheme.titleSmall),
-          for (final step in a.nextSteps)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text('• $step', style: theme.textTheme.bodyMedium),
-            ),
-        ],
-      ],
-    );
-  }
-}
-
-class _Score extends StatelessWidget {
-  final int score;
-  const _Score({required this.score});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = score >= 6 ? AppColors.primary : AppColors.warning;
-    return Semantics(
-      label: 'Nota de avance: $score de 10',
-      excludeSemantics: true,
-      child: SizedBox(
-        width: 64,
-        height: 64,
-        child: Stack(
-          fit: StackFit.expand,
-          alignment: Alignment.center,
-          children: [
-            CircularProgressIndicator(
-              value: score / 10,
-              strokeWidth: 6,
-              strokeCap: StrokeCap.round,
-              color: color,
-              backgroundColor: color.withValues(alpha: 0.18),
-            ),
-            Center(
-              child: Text.rich(TextSpan(children: [
-                TextSpan(
-                    text: '$score',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-                const TextSpan(text: '/10', style: TextStyle(fontSize: 11)),
-              ])),
-            ),
-          ],
-        ),
-      ),
+      child: CheckinAnalysisView(checkin: widget.checkin, analysis: a),
     );
   }
 }
@@ -347,8 +265,8 @@ class _CompareCardState extends State<_CompareCard> {
             ListTile(
               enabled: item.id != other?.id,
               selected: item.id == current?.id,
-              title: Text(_date(item.createdAt)),
-              subtitle: Text(_kg(item.weight)),
+              title: Text(checkinDate(item.createdAt)),
+              subtitle: Text(checkinKg(item.weight)),
               trailing: item.id == current?.id ? const Icon(Icons.check_rounded) : null,
               onTap: () => Navigator.pop(sheet, item),
             ),
@@ -428,7 +346,7 @@ class _Photo extends StatelessWidget {
       headers: Get.find<CheckinController>().photoHeaders,
       fit: BoxFit.cover,
       width: double.infinity,
-      semanticLabel: 'Foto de ${view.label.toLowerCase()} del ${_date(checkin.createdAt)}',
+      semanticLabel: 'Foto de ${view.label.toLowerCase()} del ${checkinDate(checkin.createdAt)}',
       errorBuilder: (_, __, ___) => Icon(Icons.image_not_supported_outlined,
           color: theme.colorScheme.onSurface.withValues(alpha: 0.4)),
     );
@@ -473,7 +391,7 @@ class _Photo extends StatelessWidget {
         ),
         if (onPickDate == null) ...[
           const SizedBox(height: 6),
-          Text(_date(checkin.createdAt), style: theme.textTheme.bodySmall),
+          Text(checkinDate(checkin.createdAt), style: theme.textTheme.bodySmall),
         ] else
           TextButton(
             onPressed: onPickDate,
@@ -481,13 +399,13 @@ class _Photo extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Flexible(
-                    child: Text(_date(checkin.createdAt),
+                    child: Text(checkinDate(checkin.createdAt),
                         maxLines: 1, overflow: TextOverflow.ellipsis)),
                 const Icon(Icons.arrow_drop_down_rounded),
               ],
             ),
           ),
-        Text(_kg(checkin.weight), style: theme.textTheme.titleSmall),
+        Text(checkinKg(checkin.weight), style: theme.textTheme.titleSmall),
       ],
     );
   }
@@ -503,7 +421,7 @@ class _HistoryRow extends StatelessWidget {
       context: context,
       builder: (dialog) => AlertDialog(
         title: const Text('¿Borrar este control?'),
-        content: const Text('Se eliminan sus 3 fotos y su análisis. No se puede deshacer. '
+        content: const Text('Se eliminan sus 3 fotos y su calificación. No se puede deshacer. '
             'El peso queda en tu historial.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Cancelar')),
@@ -534,7 +452,7 @@ class _HistoryRow extends StatelessWidget {
                 showDragHandle: true,
                 builder: (_) => SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-                  child: _AnalysisView(checkin: checkin, analysis: a),
+                  child: CheckinAnalysisView(checkin: checkin, analysis: a),
                 ),
               ),
       child: Row(
@@ -543,8 +461,8 @@ class _HistoryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_date(checkin.createdAt), style: theme.textTheme.titleSmall),
-                Text(_kg(checkin.weight), style: theme.textTheme.bodySmall),
+                Text(checkinDate(checkin.createdAt), style: theme.textTheme.titleSmall),
+                Text(checkinKg(checkin.weight), style: theme.textTheme.bodySmall),
               ],
             ),
           ),
@@ -573,7 +491,7 @@ class CheckinReminderCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Obx(() {
       if (!c.shouldRemind) return const SizedBox.shrink();
-      final first = c.status.value!.checkins.isEmpty;
+      final first = c.status.value!.isFirst;
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: AppCard(
@@ -590,9 +508,12 @@ class CheckinReminderCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(first ? 'Empieza tu control semanal' : 'Toca tu control semanal',
+                        Text(first ? 'Guarda hoy tu punto de partida' : 'Hoy toca tu control semanal',
                             style: theme.textTheme.titleSmall),
-                        Text('Tu peso y 3 fotos para calificar tu avance.',
+                        Text(
+                            first
+                                ? 'Tu peso y 3 fotos. En 7 días recibes tu primera calificación.'
+                                : 'Repite tus 3 fotos y tu peso para recibir tu calificación.',
                             style: theme.textTheme.bodySmall),
                       ],
                     ),
@@ -602,10 +523,11 @@ class CheckinReminderCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(onPressed: c.snooze, child: const Text('Ahora no')),
+                  TextButton(
+                      onPressed: c.snooze, child: Text(first ? 'Ahora no' : 'Mañana')),
                   TextButton(
                     onPressed: () => openCheckinForm(context),
-                    child: const Text('Hacer control'),
+                    child: Text(first ? 'Empezar' : 'Hacer control'),
                   ),
                 ],
               ),

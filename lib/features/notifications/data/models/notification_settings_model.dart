@@ -17,6 +17,7 @@ class NotificationSettings {
   final bool mealEnabled;
   final String mealTime;
   final bool weeklyReportEnabled;
+  final bool checkinEnabled;
 
   const NotificationSettings({
     required this.workoutEnabled,
@@ -35,6 +36,7 @@ class NotificationSettings {
     required this.mealEnabled,
     required this.mealTime,
     required this.weeklyReportEnabled,
+    required this.checkinEnabled,
   });
 
   factory NotificationSettings.fromJson(Map<String, dynamic> json) =>
@@ -63,5 +65,6 @@ class NotificationSettings {
         mealEnabled: json['meal_reminder_enabled'] as bool? ?? true,
         mealTime: json['meal_reminder_time'] as String? ?? '14:30',
         weeklyReportEnabled: json['weekly_report_enabled'] as bool? ?? true,
+        checkinEnabled: json['checkin_reminder_enabled'] as bool? ?? true,
       );
 }

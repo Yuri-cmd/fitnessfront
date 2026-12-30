@@ -5,6 +5,7 @@ import 'package:fit_tracker_app/features/metrics/presentation/screens/body_measu
 import 'package:fit_tracker_app/features/metrics/presentation/screens/weight_metrics_screen.dart';
 import 'package:fit_tracker_app/features/report/report_screen.dart';
 import 'package:fit_tracker_app/features/stats/presentation/screens/stats_screen.dart';
+import 'package:fit_tracker_app/features/tour/app_tour.dart';
 
 /// Reúne en un solo lugar todo lo que mide la evolución del usuario.
 class ProgressScreen extends StatelessWidget {
@@ -24,13 +25,13 @@ class ProgressScreen extends StatelessWidget {
               onPressed: () => Get.to(() => const ReportScreen()),
             ),
           ],
-          bottom: const TabBar(
-            labelPadding: EdgeInsets.symmetric(horizontal: 4),
+          bottom: TabBar(
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             tabs: [
-              Tab(text: 'Actividad'),
-              Tab(text: 'Peso'),
-              Tab(text: 'Medidas'),
-              Tab(text: 'Fotos'),
+              const Tab(text: 'Actividad'),
+              const Tab(text: 'Peso'),
+              const Tab(text: 'Medidas'),
+              Tab(key: TourTargets.photosTab, text: 'Fotos'),
             ],
           ),
         ),

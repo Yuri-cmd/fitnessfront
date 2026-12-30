@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:fit_tracker_app/core/services/notification_service.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
+import 'package:fit_tracker_app/core/widgets/app_card.dart';
+import 'package:fit_tracker_app/core/widgets/empty_state_view.dart';
 import 'package:fit_tracker_app/features/notifications/presentation/controllers/notification_settings_controller.dart';
 import 'package:fit_tracker_app/features/notifications/presentation/widgets/notification_section_card.dart';
 import 'package:fit_tracker_app/features/notifications/presentation/widgets/time_pill.dart';
@@ -21,49 +25,96 @@ Future<void> _pickTime(
   if (picked != null) onPicked(picked);
 }
 
-class NotificationSettingsScreen extends StatelessWidget {
+/// Página de la app en Ajustes de iOS.
+Future<void> _openSystemSettings() => launchUrl(Uri.parse('app-settings:'));
+
+class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
 
   @override
+  State<NotificationSettingsScreen> createState() => _NotificationSettingsScreenState();
+}
+
+class _NotificationSettingsScreenState extends State<NotificationSettingsScreen> {
+  final c = Get.find<NotificationSettingsController>();
+  final _push = Get.find<NotificationService>();
+  late final AppLifecycleListener _lifecycle;
+  bool _allowed = true;
+  bool _testing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Al volver de Ajustes el permiso puede haber cambiado.
+    _lifecycle = AppLifecycleListener(onResume: _checkPermission);
+    _checkPermission();
+    WidgetsBinding.instance.addPostFrameCallback((_) => c.load());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _checkPermission() async {
+    final allowed = await _push.isAllowed();
+    if (mounted) setState(() => _allowed = allowed);
+  }
+
+  Future<void> _sendTest() async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _testing = true);
+    final result = await _push.sendTest();
+    if (!mounted) return;
+    setState(() {
+      _testing = false;
+      _allowed = result != PushTestResult.denied;
+    });
+    messenger.showSnackBar(SnackBar(
+      content: Text(switch (result) {
+        PushTestResult.sent => 'Aviso enviado: te llegará en unos segundos.',
+        PushTestResult.denied => 'Los avisos están desactivados en Ajustes.',
+        PushTestResult.failed =>
+          'No se pudo enviar. Revisa tu internet e inténtalo de nuevo.',
+      }),
+    ));
+  }
+
+  Future<void> _save() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await c.save();
+    messenger.showSnackBar(SnackBar(
+      content: Text(ok ? 'Tus avisos quedaron guardados.' : 'No se pudo guardar. Inténtalo de nuevo.'),
+    ));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final c = Get.find<NotificationSettingsController>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notificaciones'),
         actions: [
-          Obx(() => c.isSaving.value
-              ? const Padding(
-                  padding: EdgeInsets.only(right: 16),
-                  child: Center(
-                    child: SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2)),
-                  ),
-                )
-              : TextButton(
-                  onPressed: () async {
-                    final ok = await c.save();
-                    Get.snackbar(
-                      ok ? 'Configuración guardada' : 'Error al guardar',
-                      '',
-                      backgroundColor:
-                          ok ? AppColors.primary : Colors.red.shade400,
-                      snackPosition: SnackPosition.BOTTOM,
-                      margin: const EdgeInsets.all(16),
-                      borderRadius: 12,
-                    );
-                  },
-                  child: const Text('Guardar',
-                      style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold)),
-                )),
+          Obx(() {
+            if (c.isLoading.value || c.loadFailed.value) return const SizedBox.shrink();
+            return TextButton(
+              onPressed: c.isSaving.value ? null : _save,
+              child: Text(c.isSaving.value ? 'Guardando…' : 'Guardar'),
+            );
+          }),
         ],
       ),
       body: Obx(() {
         if (c.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
+        }
+        if (c.loadFailed.value) {
+          return EmptyStateView(
+            icon: Icons.cloud_off_rounded,
+            title: 'No pudimos cargar tus avisos',
+            subtitle: 'Revisa tu conexión.',
+            action: TextButton(onPressed: c.load, child: const Text('Reintentar')),
+          );
         }
         final workoutEnabled = c.workoutEnabled.value;
         final workoutTime = c.workoutTime.value;
@@ -81,10 +132,12 @@ class NotificationSettingsScreen extends StatelessWidget {
         final mealEnabled = c.mealEnabled.value;
         final mealTime = c.mealTime.value;
         final weeklyReportEnabled = c.weeklyReportEnabled.value;
+        final checkinEnabled = c.checkinEnabled.value;
 
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (!_allowed) ...[const _PermissionCard(), const SizedBox(height: 20)],
             _WorkoutSection(
               enabled: workoutEnabled,
               time: workoutTime,
@@ -116,6 +169,16 @@ class NotificationSettingsScreen extends StatelessWidget {
               time: mealTime,
               onEnabledChanged: c.setMealEnabled,
               onTimePicked: c.setMealTime,
+            ),
+            const SizedBox(height: 20),
+            _SwitchSection(
+              icon: Icons.photo_camera_outlined,
+              color: AppColors.secondary,
+              title: 'Control semanal con fotos',
+              subtitle: 'A las 09:00 del día en que toca repetir tus fotos',
+              switchLabel: 'Avisarme cuando toque',
+              enabled: checkinEnabled,
+              onChanged: c.setCheckinEnabled,
             ),
             const SizedBox(height: 20),
             _SwitchSection(
@@ -172,7 +235,13 @@ class NotificationSettingsScreen extends StatelessWidget {
               enabled: birthdayEnabled,
               onChanged: c.setBirthdayEnabled,
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
+            OutlinedButton.icon(
+              onPressed: _testing ? null : _sendTest,
+              icon: const Icon(Icons.notifications_active_outlined),
+              label: Text(_testing ? 'Enviando…' : 'Enviar notificación de prueba'),
+            ),
+            const SizedBox(height: 16),
             Text(
               'Las horas usan la zona horaria de tu teléfono.',
               style: TextStyle(
@@ -188,6 +257,38 @@ class NotificationSettingsScreen extends StatelessWidget {
 }
 
 // ── Sections ──────────────────────────────────────────────────────────────────
+
+/// Con el permiso de iOS rechazado ningún interruptor de esta pantalla tiene efecto.
+class _PermissionCard extends StatelessWidget {
+  const _PermissionCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard(
+      color: AppColors.warning.withValues(alpha: 0.16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.notifications_off_outlined),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text('Los avisos están desactivados', style: theme.textTheme.titleSmall),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text('Actívalos en Ajustes para recibir tus recordatorios.',
+              style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 12),
+          const OutlinedButton(onPressed: _openSystemSettings, child: Text('Abrir Ajustes')),
+        ],
+      ),
+    );
+  }
+}
 
 class _WorkoutSection extends StatelessWidget {
   final bool enabled;

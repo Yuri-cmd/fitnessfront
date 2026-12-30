@@ -27,17 +27,17 @@ class NotificationSettingsController extends GetxController {
   final mealEnabled = true.obs;
   final mealTime = const TimeOfDay(hour: 14, minute: 30).obs;
   final weeklyReportEnabled = true.obs;
+  final checkinEnabled = true.obs;
   final isLoading = false.obs;
+
+  /// Sin los ajustes guardados no se deja editar: se guardarían los valores por defecto encima.
+  final loadFailed = false.obs;
   final isSaving = false.obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-    load();
-  }
-
+  /// Lo llama la pantalla al abrirse: este controlador existe desde antes de iniciar sesión.
   Future<void> load() async {
     isLoading.value = true;
+    loadFailed.value = false;
     try {
       final response = await _service.getSettings();
       if (response.statusCode == 200) {
@@ -59,9 +59,11 @@ class NotificationSettingsController extends GetxController {
         mealEnabled.value = s.mealEnabled;
         mealTime.value = _parseTime(s.mealTime);
         weeklyReportEnabled.value = s.weeklyReportEnabled;
+        checkinEnabled.value = s.checkinEnabled;
       }
     } catch (e) {
       debugPrint('Error loading notification settings: $e');
+      loadFailed.value = true;
     }
     isLoading.value = false;
   }
@@ -87,6 +89,7 @@ class NotificationSettingsController extends GetxController {
         'meal_reminder_enabled': mealEnabled.value,
         'meal_reminder_time': formatTime(mealTime.value),
         'weekly_report_enabled': weeklyReportEnabled.value,
+        'checkin_reminder_enabled': checkinEnabled.value,
         'utc_offset': DateTime.now().timeZoneOffset.inMinutes,
       });
       isSaving.value = false;
@@ -117,6 +120,7 @@ class NotificationSettingsController extends GetxController {
   void setMealEnabled(bool v) => mealEnabled.value = v;
   void setMealTime(TimeOfDay t) => mealTime.value = t;
   void setWeeklyReportEnabled(bool v) => weeklyReportEnabled.value = v;
+  void setCheckinEnabled(bool v) => checkinEnabled.value = v;
 
   static TimeOfDay parseTime(String hhmm) {
     final parts = hhmm.split(':');

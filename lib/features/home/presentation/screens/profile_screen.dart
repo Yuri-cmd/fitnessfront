@@ -10,6 +10,7 @@ import 'package:fit_tracker_app/features/home/presentation/widgets/profile_sheet
 import 'package:fit_tracker_app/features/notifications/presentation/screens/notification_settings_screen.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/controllers/nutrition_controller.dart';
 import 'package:fit_tracker_app/features/stats/presentation/screens/achievements_screen.dart';
+import 'package:fit_tracker_app/features/tour/app_tour.dart';
 import 'package:fit_tracker_app/features/wiki/presentation/screens/wiki_screen.dart';
 import 'package:fit_tracker_app/features/workout/presentation/screens/goals_screen.dart';
 
@@ -51,6 +52,7 @@ class ProfileScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
           AppCard(
+            key: TourTargets.profile,
             onTap: () async {
               await showProfileSheet(context);
               await Get.find<NutritionController>().load();
@@ -99,6 +101,7 @@ class ProfileScreen extends StatelessWidget {
                       : themeController.modeObs.value == ThemeMode.dark,
                   onChanged: (_) => themeController.toggle(),
                 )),
+            tile(Icons.explore_outlined, 'Ver el recorrido', () => showAppTour(context)),
           ]),
           section('Cuenta', [
             tile(Icons.lock_outline, 'Cambiar contraseña',
