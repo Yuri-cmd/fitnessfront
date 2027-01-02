@@ -8,6 +8,7 @@ import 'package:fit_tracker_app/features/home/presentation/widgets/profile_sheet
 import 'package:fit_tracker_app/features/nutrition/data/models/nutrition_models.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/controllers/nutrition_controller.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/screens/plan_form_screen.dart';
+import 'package:fit_tracker_app/features/nutrition/presentation/screens/recipe_screen.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/add_meal_sheet.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/adjustment_card.dart';
 import 'package:fit_tracker_app/features/nutrition/presentation/widgets/macro_summary.dart';
@@ -337,11 +338,23 @@ class _PlanTab extends StatelessWidget {
                   title: Text(i == todayIndex ? '${day.day} · hoy' : day.day,
                       style: theme.textTheme.titleSmall),
                   children: [
-                    for (final meal in day.meals)
+                    for (final (j, meal) in day.meals.indexed)
                       ListTile(
+                        onTap: () => openRecipe(context, plan, i, j),
                         title: Text('${meal.meal}: ${meal.title}'),
-                        subtitle: Text(
-                            '${meal.detail}\n${meal.calories} kcal · ${meal.protein} g proteína'),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${meal.detail}\n${meal.calories} kcal · ${meal.protein} g proteína'),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Ver receta',
+                              style: theme.textTheme.titleSmall
+                                  ?.copyWith(color: AppColors.brandText(context)),
+                            ),
+                          ],
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
                       ),
                   ],
                 ),

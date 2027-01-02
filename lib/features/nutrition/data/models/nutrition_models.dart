@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 double _num(dynamic value) => double.tryParse(value?.toString() ?? '') ?? 0;
 
 List<Map<String, dynamic>> _maps(dynamic value) =>
@@ -80,6 +82,75 @@ class NutritionDay {
         week = _maps(json['week']).map(DayCalories.fromJson).toList();
 }
 
+class RecipeIngredient {
+  final String name;
+
+  /// Para una persona; 0 si es al gusto.
+  final double quantity;
+  final String unit;
+
+  const RecipeIngredient(this.name, this.quantity, this.unit);
+
+  factory RecipeIngredient.fromJson(Map<String, dynamic> json) {
+    final name = json['name']?.toString().trim() ?? '';
+    return RecipeIngredient(
+      name.isEmpty ? name : name[0].toUpperCase() + name.substring(1),
+      _num(json['quantity']),
+      json['unit']?.toString() ?? '',
+    );
+  }
+
+  /// Lo que hace falta para [people] personas, como se mide al cocinar: «450 g», «1½ tazas».
+  String amountFor(int people) {
+    final total = quantity * people;
+    if (total <= 0 || unit == 'al gusto') return 'Al gusto';
+
+    if (unit == 'g' || unit == 'ml') {
+      final rounded = total < 20 ? total.ceil() : (total / 5).round() * 5;
+      return rounded < 1000
+          ? '$rounded\u00A0$unit'
+          : '${NumberFormat('0.##', 'es_ES').format(rounded / 1000)}\u00A0${unit == 'g' ? 'kg' : 'L'}';
+    }
+
+    // Menos de ¼ de taza se mide mejor en cucharadas (caben 16).
+    if (unit == 'taza' && total < 0.22) {
+      return RecipeIngredient(name, total * 16, 'cucharada').amountFor(1);
+    }
+
+    const fractions = [
+      (0.0, ''), (0.25, '¼'), (1 / 3, '⅓'), (0.5, '½'), (2 / 3, '⅔'), (0.75, '¾'), (1.0, ''), //
+    ];
+    final rest = total - total.floor();
+    var (nearest, fraction) =
+        fractions.reduce((a, b) => (a.$1 - rest).abs() <= (b.$1 - rest).abs() ? a : b);
+    final whole = total.floor() + (nearest == 1 ? 1 : 0);
+    if (whole == 0 && fraction.isEmpty) fraction = '¼';
+    final plural = whole > 1 || (whole == 1 && fraction.isNotEmpty);
+    final units = !plural ? unit : (unit == 'unidad' ? 'unidades' : '${unit}s');
+    return '${whole == 0 ? '' : whole}$fraction $units';
+  }
+}
+
+/// Cómo preparar un plato de la dieta.
+class Recipe {
+  final int minutes;
+  final String difficulty;
+  final List<RecipeIngredient> ingredients;
+  final List<String> steps;
+
+  /// Qué cambia al cocinar para varias personas; vacío si no cambia nada.
+  final String batchTip;
+  final List<String> tips;
+
+  Recipe.fromJson(Map<String, dynamic> json)
+      : minutes = _num(json['minutes']).round(),
+        difficulty = json['difficulty']?.toString() ?? '',
+        ingredients = _maps(json['ingredients']).map(RecipeIngredient.fromJson).toList(),
+        steps = _strings(json['steps']),
+        batchTip = json['batch_tip']?.toString() ?? '',
+        tips = _strings(json['tips']);
+}
+
 class PlanMeal {
   final String meal;
   final String title;
@@ -87,12 +158,18 @@ class PlanMeal {
   final int calories;
   final int protein;
 
+  /// Se escribe la primera vez que se pide.
+  Recipe? recipe;
+
   PlanMeal.fromJson(Map<String, dynamic> json)
       : meal = json['meal']?.toString() ?? '',
         title = json['title']?.toString() ?? '',
         detail = json['detail']?.toString() ?? '',
         calories = _num(json['calories']).round(),
-        protein = _num(json['protein_g']).round();
+        protein = _num(json['protein_g']).round(),
+        recipe = json['recipe'] is Map<String, dynamic>
+            ? Recipe.fromJson(json['recipe'] as Map<String, dynamic>)
+            : null;
 }
 
 class PlanDay {
@@ -105,6 +182,7 @@ class PlanDay {
 }
 
 class DietPlan {
+  final int id;
   final String goal;
   final Macros targets;
   final Map<String, dynamic> preferences;
@@ -118,13 +196,14 @@ class DietPlan {
   /// Último ajuste automático; el menú se generó antes de esa fecha.
   final DateTime? adjustedAt;
 
-  DietPlan._(this.goal, this.targets, this.preferences, Map<String, dynamic> plan,
+  DietPlan._(this.id, this.goal, this.targets, this.preferences, Map<String, dynamic> plan,
       {this.baseCalories, this.adjustedAt})
       : summary = plan['summary']?.toString() ?? '',
         days = _maps(plan['days']).map(PlanDay.fromJson).toList(),
         tips = _strings(plan['tips']);
 
   factory DietPlan.fromJson(Map<String, dynamic> json) => DietPlan._(
+        _num(json['id']).round(),
         json['goal']?.toString() ?? 'maintain',
         Macros.fromJson(json),
         // Laravel serializa un arreglo vacío como lista y no como objeto.

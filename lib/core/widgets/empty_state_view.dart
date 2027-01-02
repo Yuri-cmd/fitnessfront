@@ -25,10 +25,15 @@ class EmptyStateView extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             title,
+            textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(color: muted),
           ),
           const SizedBox(height: 4),
-          Text(subtitle, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: muted)),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: muted),
+          ),
           if (action != null) ...[
             const SizedBox(height: 16),
             action!,

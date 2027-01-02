@@ -206,6 +206,19 @@ class NutritionController extends GetxController {
     return error;
   }
 
+  /// Trae la receta de un plato del menú y la deja en él; el servidor la escribe la primera vez.
+  Future<String?> loadRecipe(DietPlan plan, int day, int meal, {bool another = false}) async {
+    try {
+      final response =
+          await _service.getRecipe(planId: plan.id, day: day, meal: meal, another: another);
+      final data = (response.data as Map<String, dynamic>)['recipe'] as Map<String, dynamic>;
+      plan.days[day].meals[meal].recipe = Recipe.fromJson(data);
+      return null;
+    } catch (e) {
+      return _message(e);
+    }
+  }
+
   Future<String?> ask([String? question]) async {
     isAsking.value = true;
     String? error;

@@ -75,6 +75,11 @@ class SupportScreen extends StatelessWidget {
                 'En Inicio, toca «Agregar vaso» en la tarjeta «Agua de hoy». Puedes cambiar tu meta diaria en Perfil → Notificaciones.',
           ),
           const _FaqTile(
+            question: '¿Cómo preparo los platos de mi dieta?',
+            answer:
+                'Ve a Nutrición → Mi dieta y toca un plato para ver sus ingredientes y los pasos. Elige para cuántas personas cocinas y las cantidades se ajustan solas.',
+          ),
+          const _FaqTile(
             question: '¿Cómo funciona la racha?',
             answer:
                 'Suma un día cada vez que entrenas y los días de descanso no la rompen. Si te saltas un entrenamiento, puedes recuperarlo en un día de descanso antes del siguiente; si no, vuelve a cero. Elige tus días en Perfil → Notificaciones; si no eliges ninguno, aguanta hasta 2 días seguidos sin entrenar.',

@@ -19,6 +19,15 @@ class NutritionService {
   Future<Response> generatePlan(Map<String, dynamic> data) =>
       _dio.post('/diet/plan', data: data, options: _slow);
 
+  /// La receta de un plato del menú. Con [another], otra forma de prepararlo.
+  Future<Response> getRecipe(
+          {required int planId, required int day, required int meal, bool another = false}) =>
+      _dio.post(
+        '/diet/recipe',
+        data: {'plan_id': planId, 'day': day, 'meal': meal, 'another': another},
+        options: _slow,
+      );
+
   Future<Response> getAdjustment() => _dio.get('/diet/adjustment');
 
   Future<Response> applyAdjustment() => _dio.post('/diet/adjustment');

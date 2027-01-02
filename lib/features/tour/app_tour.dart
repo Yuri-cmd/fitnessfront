@@ -105,7 +105,7 @@ class _AppTourState extends State<_AppTour> {
     _Step(
       icon: Icons.photo_camera_rounded,
       title: 'Registra tu comida con una foto',
-      body: 'La IA calcula las calorías y te dice si vas bien. En «Mi dieta» te arma un menú de 7 días.',
+      body: 'La IA calcula las calorías y te dice si vas bien. En «Mi dieta» te arma un menú de 7 días con sus recetas.',
       tab: MainNavController.nutrition,
       target: TourTargets.addMeal,
     ),
