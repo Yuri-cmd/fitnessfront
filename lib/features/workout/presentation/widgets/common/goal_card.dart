@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:fit_tracker_app/core/theme/app_colors.dart';
 import 'package:fit_tracker_app/features/workout/data/models/goal_model.dart';
 
@@ -18,6 +19,7 @@ class GoalCard extends StatelessWidget {
     final typeLabel = isWeekly ? 'Entrenamientos por semana' : 'Peso objetivo';
     final target = goal.targetValue;
     final current = goal.currentValue;
+    final number = NumberFormat('0.#', 'es_ES');
     final progress = isWeekly
         ? (current / target).clamp(0.0, 1.0)
         : 0.5;
@@ -33,9 +35,8 @@ class GoalCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(typeLabel, style: Theme.of(context).textTheme.titleSmall),
+                Expanded(child: Text(typeLabel, style: Theme.of(context).textTheme.titleSmall)),
                 IconButton(
                   tooltip: 'Eliminar meta',
                   icon: Icon(Icons.delete_outline,
@@ -47,7 +48,9 @@ class GoalCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              isWeekly ? '${goal.targetValue.round()} ${goal.targetValue.round() == 1 ? 'sesión' : 'sesiones'}' : '$target kg',
+              isWeekly
+                  ? '${target.round()} ${target.round() == 1 ? 'sesión' : 'sesiones'}'
+                  : '${number.format(target)} kg',
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -66,7 +69,7 @@ class GoalCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Actual: $current',
+                  'Actual: ${number.format(current)}',
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
                 ),
                 Text(

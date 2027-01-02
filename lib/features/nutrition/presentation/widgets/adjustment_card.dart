@@ -130,14 +130,15 @@ class _Body extends StatelessWidget {
             const SizedBox(height: 12),
             Obx(() {
               final busy = c.isApplying.value;
-              return Row(
+              return OverflowBar(
+                alignment: compact ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
+                overflowAlignment: OverflowBarAlignment.end,
                 children: [
                   if (compact)
                     TextButton(
                       onPressed: busy ? null : c.dismissAdjustment,
                       child: const Text('Ahora no'),
                     ),
-                  const Spacer(),
                   ElevatedButton(
                     onPressed: busy ? null : () => _apply(context),
                     child: Text(busy ? 'Aplicando…' : 'Aplicar nueva meta'),

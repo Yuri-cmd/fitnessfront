@@ -147,15 +147,15 @@ class _WeekBars extends StatelessWidget {
     final theme = Theme.of(context);
     final max = week.fold(target ?? 1, (int m, d) => d.calories > m ? d.calories : m);
     return AppCard(
-      child: SizedBox(
-        height: 130,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 130),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             for (final d in week)
               Expanded(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(d.calories > 0 ? '${d.calories}' : '–',
                         style: theme.textTheme.labelSmall),
